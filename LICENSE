@@ -1,0 +1,23 @@
+Copyright (c) 2026 Alejandro Reyes. Todos los derechos reservados.
+
+Este repositorio existe para que pueda verse como muestra de trabajo.
+No se concede ninguna licencia de uso.
+
+Sin permiso previo y por escrito del titular, no está permitido copiar, modificar, distribuir,
+publicar, sublicenciar ni vender este código, su diseño, sus textos o su marca, ni usarlos,
+completos o en parte, en otros sitios o proyectos.
+
+Si el repositorio es público, lo único permitido es lo que exigen los Términos de Servicio de
+GitHub: verlo y hacer un fork dentro de GitHub.
+
+Este aviso no cubre el material de terceros, que conserva su propia licencia: las fotos (CC0),
+los clips de Mixkit que aparecen en el video, la tipografía Google Sans Flex (SIL Open Font
+License) y las bibliotecas que se instalan con npm y cargo. Los créditos están en README.md.
+
+---
+
+Copyright (c) 2026 Alejandro Reyes. All rights reserved.
+This code, design, text and branding may not be copied, modified, distributed or reused, in whole
+or in part, without prior written permission. If the repository is public, viewing and forking on
+GitHub are allowed only as required by GitHub's Terms of Service. Third-party material (photos,
+Mixkit clips, the Google Sans Flex typeface and npm/cargo packages) keeps its own license.

@@ -1,0 +1,6 @@
+@font-face { font-family: "Google Sans Flex"; src: url("/static/fonts/google-sans-flex.woff2") format("woff2"); font-weight: 1 1000; font-stretch: 25% 151%; font-display: swap; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: linear-gradient(160deg, #e1e9e6, #a9bab7); color: #0c2a27; font: 400 1.1rem/1.5 "Google Sans Flex", system-ui, sans-serif; }
+main { width: min(40rem, 86vw); }
+svg { width: 9rem; fill: none; stroke: currentColor; stroke-width: 20; stroke-linecap: round; stroke-linejoin: round; }
+h1 { margin: 2.5rem 0 1rem; font-size: clamp(2.2rem, 7vw, 4.4rem); font-weight: 420; line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; }
+a { color: inherit; margin-right: 1.4rem; text-underline-offset: 0.22em; }

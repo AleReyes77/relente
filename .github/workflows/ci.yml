@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  interfaz:
+    name: Interfaz (TypeScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Dependencias sin vulnerabilidades conocidas
+        run: npm audit --audit-level=high
+
+  servidor:
+    name: Servidor (Rust)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked
+      - run: cargo test --locked
+
+  docker:
+    name: Imagen Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t relente .
+      - name: No arranca en producción si falta la clave del panel
+        run: |
+          if docker run --rm -e BASE_URL=https://relente.example relente; then
+            echo "arrancó sin ADMIN_PASSWORD"; exit 1
+          fi
+      - name: Arranca con permisos mínimos y responde
+        run: |
+          docker run -d --name relente -p 8080:8080 \
+            --read-only --cap-drop=ALL --security-opt=no-new-privileges \
+            -v relente-datos:/app/data \
+            -e BASE_URL=https://relente.example \
+            -e ADMIN_PASSWORD="$(openssl rand -hex 16)" \
+            relente
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8080/health/ready; then break; fi
+            if [ "$i" = 20 ]; then docker logs relente; exit 1; fi
+            sleep 1
+          done
+      - name: Sirve las páginas, protege el panel y no expone archivos privados
+        run: |
+          revisar() {
+            estado=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$1")
+            echo "$1 -> $estado (se esperaba $2)"
+            [ "$estado" = "$2" ]
+          }
+          revisar / 200
+          revisar /laboratorio 200
+          revisar /p/patio-mojado 200
+          revisar /p/patio-mojado/tarjeta.png 200
+          revisar /static/video/relente.mp4 200
+          revisar /admin 401
+          revisar /.env 404
+          revisar /data/relente.db 404
+          revisar /static/../data/relente.db 404
+          app=$(curl -s http://127.0.0.1:8080/ | grep -oE '/[a-z]+/main-[A-Z0-9]+\.js' | head -1)
+          revisar "$app" 200

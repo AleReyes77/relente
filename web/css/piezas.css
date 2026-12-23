@@ -1,0 +1,60 @@
+/* Encabezado */
+.cabecera { position: fixed; z-index: 20; inset: 0 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; padding: 1.1rem var(--margen); pointer-events: none; transition: color 0.45s ease, transform 0.6s var(--salida); }
+.cabecera--oculta { transform: translateY(-105%); }
+/* Sobre el papel, el texto que pasa por debajo se desvanece. */
+.cabecera::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -1.6rem; background: linear-gradient(var(--vaho) 62%, transparent); opacity: 0; transition: opacity 0.35s; }
+.cabecera--papel::before { opacity: 1; }
+.cabecera > * { pointer-events: auto; }
+.cabecera[data-tono="noche"] { color: var(--vaho-claro); }
+.cabecera__marca { justify-self: start; }
+.cabecera__marca svg { width: 6.6rem; fill: none; stroke: currentColor; stroke-width: 21; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.cabecera__nav { display: flex; gap: clamp(1rem, 2.4vw, 2.4rem); }
+.cabecera__nav a { padding: 0.4rem 0; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size 0.45s var(--salida); }
+.cabecera__nav a:hover { background-size: 100% 1.5px; }
+.cabecera > .boton { justify-self: end; }
+/* Donde ya se está creando o pidiendo, ese botón sobra. */
+:has(> [data-escena="laboratorio"], > [data-escena="pedido"]) .cabecera > .boton { visibility: hidden; }
+
+/* Iconos: mismo trazo redondo que la marca */
+.icono { width: 1.35em; height: 1.35em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icono--grande { width: 3.4rem; height: 3.4rem; stroke-width: 1.5; }
+
+/* Botones: se llenan desde abajo, como un frasco */
+.boton { --tinta: currentColor; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6em; min-height: 3rem; padding: 0.6rem 1.5rem; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); border-radius: 99px; background: none; text-decoration: none; cursor: pointer; isolation: isolate; overflow: clip; transition: color 0.35s ease, border-color 0.35s ease; }
+.boton::before { content: ""; position: absolute; z-index: -1; inset: -1px; background: var(--vidrio); border-radius: 50% 50% 0 0 / 40% 40% 0 0; transform: translateY(102%); transition: transform 0.55s var(--salida), border-radius 0.55s var(--salida); }
+.boton:hover { color: var(--vaho-claro); border-color: var(--vidrio); }
+.boton:hover::before { transform: none; border-radius: 0; }
+.boton--fino { min-height: 2.6rem; padding: 0.35rem 1.15rem; }
+[data-tono="noche"] .boton--fino::before, [data-tono="noche"] .boton--vidrio::before { background: var(--vaho-claro); }
+[data-tono="noche"] .boton--fino:hover, [data-tono="noche"] .boton--vidrio:hover { color: var(--vidrio); border-color: var(--vaho-claro); }
+.boton--lleno { background: var(--vidrio); color: var(--vaho-claro); border-color: transparent; min-height: 3.5rem; padding-inline: 1.9rem; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -10px 18px -12px rgb(255 255 255 / 0.28); }
+.boton--lleno::before { background: var(--liquido); }
+.boton--lleno:hover { color: #fff; border-color: transparent; }
+[data-tono="noche"] .boton--lleno { background: var(--vaho-claro); color: var(--vidrio); }
+[data-tono="noche"] .boton--lleno:hover { color: #fff; }
+.boton--vidrio { background: rgb(12 42 39 / 0.34); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3); }
+.boton--redondo { width: 3.2rem; padding: 0; color: #fff; background: rgb(5 22 22 / 0.4); }
+.boton--ancho { width: 100%; }
+.boton:disabled { opacity: 0.45; cursor: not-allowed; }
+.boton:disabled::before { display: none; }
+
+/* La gota que acompaña al cursor */
+.cursor { position: fixed; z-index: 40; top: 0; left: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+.cursor::before { content: ""; position: absolute; width: 1.1rem; height: 1.1rem; margin: -0.55rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.08) 45%, rgb(255 255 255 / 0.3)); box-shadow: 0 0 0 1px rgb(12 42 39 / 0.35), 0 3px 8px rgb(5 22 22 / 0.2); transition: transform 0.45s var(--salida), background 0.3s; }
+.cursor span { position: absolute; transform: translate(-50%, -50%) scale(0.4); opacity: 0; color: var(--vaho-claro); font-size: 0.95rem; transition: 0.35s var(--salida); }
+.cursor--visible { opacity: 1; }
+.cursor--sobre::before { transform: scale(2.5); background: radial-gradient(circle, transparent 58%, rgb(255 255 255 / 0.3)); }
+.cursor--texto::before { transform: scale(4.6); background: var(--vidrio); }
+.cursor--texto span { opacity: 1; transform: translate(-50%, -50%); }
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) { .cursor { display: none; } }
+
+.aviso { position: fixed; z-index: 35; left: 50%; bottom: calc(1.4rem + env(safe-area-inset-bottom)); max-width: min(90vw, 34rem); padding: 0.8rem 1.4rem; border-radius: 1.6rem; background: var(--vidrio); color: var(--vaho-claro); text-align: center; opacity: 0; transform: translate(-50%, 140%); transition: 0.5s var(--salida); pointer-events: none; }
+.aviso--visible, .aviso--fijo { opacity: 1; transform: translate(-50%, 0); }
+.guardar { position: fixed; z-index: 15; right: var(--margen); top: 5.4rem; background: rgb(255 255 255 / 0.5); }
+
+@media (max-width: 760px) {
+  .cabecera { grid-template-columns: 1fr auto; padding-block: 0.8rem; }
+  .cabecera__nav { display: none; }
+  .cabecera__marca svg { width: 5.4rem; }
+  .guardar { right: auto; left: 50%; top: 42svh; transform: translateX(-50%); white-space: nowrap; }
+}

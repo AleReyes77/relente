@@ -1,0 +1,123 @@
+/* Portada: el vidrio es la página; el texto se apoya abajo */
+.portada { display: flex; align-items: flex-end; min-height: 100svh; padding: 0 var(--margen) clamp(1.5rem, 4vh, 3rem); touch-action: pan-y; }
+.portada__pie { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto; align-items: end; gap: 1.5rem clamp(1.5rem, 4vw, 4.5rem); width: 100%; }
+.portada h1 { font-size: var(--titulo); font-stretch: 112%; max-width: 11ch; }
+.portada__pie > p { max-width: 38ch; }
+.portada__acciones { display: grid; justify-items: start; gap: 0.9rem; }
+.portada__pista { display: flex; align-items: center; gap: 0.5em; }
+[data-tacto] { display: none; }
+@media (hover: none), (pointer: coarse) { [data-tacto] { display: inline; } [data-raton] { display: none; } }
+
+/* Tipografía cinética: cada línea respira de 25 a 151 % de ancho */
+.cinetica { padding: 24vh var(--margen) 26vh; overflow-x: clip; }
+.cinetica__linea { --ancho: 88; --redondo: 60; --peso: 380; font-size: clamp(3.6rem, 14.6vw, 17rem); line-height: 0.98; letter-spacing: -0.03em; white-space: nowrap; font-weight: var(--peso); font-variation-settings: "wdth" var(--ancho), "ROND" var(--redondo); contain: layout; }
+.cinetica__linea:nth-child(2) { text-align: right; }
+.cinetica__texto { max-width: 44ch; margin: 12vh 0 0 auto; font-size: var(--sub); line-height: 1.32; }
+
+/* Viaje por las materias */
+.viaje { height: 720vh; color: var(--vaho-claro); }
+.viaje__escena { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+.viaje__escena::after { content: ""; position: absolute; z-index: -1; inset: 45% 0 0; background: linear-gradient(transparent, rgb(5 22 22 / 0.72)); }
+.viaje__titulo { position: absolute; top: 5.6rem; left: var(--margen); max-width: 15ch; font-size: var(--sub); line-height: 1.14; letter-spacing: -0.012em; }
+.viaje__materia { position: absolute; inset: auto var(--margen) clamp(2rem, 6vh, 4rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 23rem); align-items: end; gap: 2rem; }
+.viaje__materia:not(:first-child) > * { visibility: hidden; }
+.viaje__nombre { --ancho: 100; font-size: clamp(3.2rem, 11.5vw, 13rem); font-weight: 400; line-height: 0.86; letter-spacing: -0.035em; font-variation-settings: "wdth" var(--ancho), "ROND" 100; transform-origin: 0 100%; text-wrap: balance; contain: layout; }
+.viaje__detalle { display: grid; gap: 0.9rem; }
+.viaje__momento b { font-weight: 600; margin-right: 0.35em; }
+.viaje__avance { position: absolute; top: 50%; right: var(--margen); display: grid; gap: 0.7rem; transform: translateY(-50%); }
+.viaje__avance i { width: 0.55rem; height: 0.55rem; border-radius: 50%; border: 1px solid currentColor; transition: height 0.5s var(--salida), background 0.5s; border-radius: 99px; }
+.viaje__avance i.activo { height: 2.1rem; background: currentColor; }
+
+/* Película: una gota que se abre hasta llenar la pantalla */
+.pelicula { position: relative; height: 210vh; background: var(--noche); color: #fff; }
+.pelicula__marco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+.pelicula__marco video { width: 100%; height: 100%; object-fit: cover; }
+.pelicula__marco::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgb(5 22 22 / 0.66)); pointer-events: none; }
+.pelicula__titulo, .pelicula__controles { z-index: 1; }
+.pelicula__titulo { position: absolute; left: var(--margen); bottom: clamp(2rem, 6vh, 4rem); font-size: clamp(2.6rem, 8vw, 9rem); font-variation-settings: "wdth" var(--ancho, 110), "ROND" 100; text-shadow: 0 0 40px rgb(5 22 22 / 0.5); max-width: 80vw; }
+.pelicula__controles { position: absolute; right: var(--margen); bottom: clamp(2rem, 6vh, 4rem); display: flex; gap: 0.6rem; }
+
+/* Desde aquí el vidrio está totalmente empañado: papel esmerilado sin 3D */
+.proceso, .casa, .precio, .dudas { position: relative; background: var(--vaho); }
+.proceso { padding: 18vh var(--margen) 12vh; }
+.proceso h2 { max-width: 16ch; }
+.proceso__pasos { counter-reset: paso; display: grid; grid-template-columns: repeat(12, 1fr); gap: 12vh 2rem; margin-top: 14vh; }
+.proceso__pasos li { counter-increment: paso; grid-column: span 5; }
+.proceso__pasos li:nth-child(even) { grid-column: 7 / span 5; margin-top: 16vh; }
+.proceso__pasos li:nth-child(3) { grid-column: 2 / span 5; }
+.proceso__pasos h3 { display: flex; gap: 0.6em; margin: 1.8rem 0 0.6rem; }
+.proceso__pasos h3::before { content: counter(paso); color: var(--liquido); }
+.proceso__pasos p { max-width: 38ch; }
+
+/* Recortes orgánicos que cambian de forma al acercarse */
+.mascara { overflow: clip; aspect-ratio: 5 / 4; transition: border-radius 1.1s var(--salida), aspect-ratio 1.1s var(--salida); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4), 0 40px 70px -40px rgb(12 42 39 / 0.55); }
+.mascara img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1.4s var(--salida); }
+.mascara--gota { border-radius: 8% 62% 58% 62% / 8% 58% 62% 58%; }
+.mascara--piedra { border-radius: 58% 42% 38% 62% / 52% 60% 40% 48%; }
+.mascara--hoja { border-radius: 70% 6% 70% 6% / 64% 6% 64% 6%; aspect-ratio: 1; }
+.mascara--luna { border-radius: 50% 50% 46% 54% / 60% 58% 42% 40%; aspect-ratio: 6 / 5; }
+@media (hover: hover) {
+  .proceso__pasos li:hover .mascara { border-radius: 2.6rem; }
+  .proceso__pasos li:hover img { transform: scale(1.02); }
+}
+
+/* Mezclas de la casa */
+.casa { padding: 10vh 0 14vh; overflow: clip; }
+.casa__cabeza { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.5rem; padding: 0 var(--margen); }
+.casa__cabeza h2 { max-width: 14ch; }
+.casa__cabeza p { max-width: 30ch; }
+.casa__fila { display: flex; gap: clamp(1rem, 2.6vw, 2.6rem); margin-top: 7vh; padding: 1.5rem var(--margen) 2rem; overflow-x: auto; scrollbar-width: none; cursor: grab; user-select: none; }
+.casa__fila::-webkit-scrollbar { display: none; }
+.casa__fila--arrastre { cursor: grabbing; }
+.casa__fila:focus-visible { outline-offset: -6px; }
+.gota { display: grid; width: clamp(12.5rem, 21vw, 18rem); text-decoration: none; }
+.casa__fila li:nth-child(even) .gota { margin-top: 3.5rem; }
+.gota__forma { width: 100%; overflow: visible; filter: drop-shadow(0 26px 24px rgb(12 42 39 / 0.26)); transition: transform 0.9s var(--salida); transform-origin: 50% 0; }
+.gota__brillo { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; opacity: 0.85; }
+.gota__brillo--bajo { stroke-width: 5; opacity: 0.35; }
+.gota:hover .gota__forma { transform: translateY(0.7rem) scale(0.98, 1.05); }
+.gota__nombre { margin-top: 1.5rem; font-size: var(--sub); font-weight: 500; line-height: 1.1; letter-spacing: -0.012em; }
+.gota__materias { margin-top: 0.4rem; }
+
+/* Precio */
+.precio { padding: 10vh var(--margen) 14vh; }
+.precio__planes { display: grid; grid-template-columns: 1fr 1.25fr; margin: 8vh 0 3.5rem; border-block: 1px solid rgb(12 42 39 / 0.35); }
+.precio__planes article { padding: 2.4rem 0 2.8rem; }
+.precio__recarga { padding-left: clamp(1.5rem, 5vw, 5rem) !important; border-left: 1px solid rgb(12 42 39 / 0.35); }
+.precio__cifra { margin: 0.4rem 0 1rem; font-size: clamp(4.5rem, 13vw, 13rem); font-weight: 340; font-stretch: 78%; line-height: 0.95; letter-spacing: -0.04em; }
+.precio__cifra small { font-size: var(--sub); font-stretch: 100%; letter-spacing: 0; vertical-align: 0.15em; }
+.precio__planes p:last-child { max-width: 40ch; }
+
+/* Dudas */
+.dudas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 3rem; padding: 8vh var(--margen) 18vh; }
+.dudas__lista { border-top: 1px solid rgb(12 42 39 / 0.35); }
+.dudas details { border-bottom: 1px solid rgb(12 42 39 / 0.35); }
+.dudas summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.35rem 0; font-size: var(--sub); line-height: 1.2; cursor: pointer; list-style: none; }
+.dudas summary::-webkit-details-marker { display: none; }
+.dudas summary::after { content: ""; flex: none; width: 1rem; height: 1rem; border-radius: 0 50% 50% 50%; rotate: 45deg; border: 1.5px solid currentColor; transition: 0.5s var(--salida); }
+.dudas [open] summary::after { rotate: 225deg; background: var(--liquido); border-color: var(--liquido); }
+.dudas details p { max-width: 58ch; padding: 0 3rem 1.7rem 0; }
+
+/* Cierre: el vidrio vuelve para dibujar */
+.cierre { display: flex; flex-direction: column; justify-content: flex-end; min-height: 100svh; touch-action: pan-y; }
+.cierre__pie { display: grid; justify-items: start; gap: 1rem; padding: 0 var(--margen) 2.5rem; }
+.cierre h2 { font-size: clamp(2.8rem, 9vw, 9.5rem); font-stretch: 122%; }
+.cierre__pie p { max-width: 42ch; }
+.pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 2rem; padding: 1.1rem var(--margen) calc(1.1rem + env(safe-area-inset-bottom)); border-top: 1px solid rgb(12 42 39 / 0.3); font-size: 0.95rem; }
+
+@media (max-width: 860px) {
+  .portada__pie { grid-template-columns: 1fr; gap: 1rem; }
+  .cinetica { padding-block: 16vh 18vh; }
+  .viaje { height: 620vh; }
+  .viaje__titulo { top: 4.6rem; }
+  .viaje__materia { grid-template-columns: 1fr; gap: 1.7rem; }
+  .viaje__nombre { font-size: clamp(3rem, 17vw, 6.5rem); }
+  .viaje__detalle .icono--grande { display: none; }
+  .proceso__pasos { display: grid; grid-template-columns: 1fr; gap: 9vh; margin-top: 9vh; }
+  .proceso__pasos li:nth-child(n) { grid-column: auto; margin: 0; }
+  .proceso__pasos li:nth-child(even) { margin-left: 16vw; }
+  .proceso__pasos li:nth-child(odd) { margin-right: 10vw; }
+  .precio__planes { grid-template-columns: 1fr; }
+  .precio__recarga { padding-left: 0 !important; border-left: 0; border-top: 1px solid rgb(12 42 39 / 0.35); }
+  .dudas { grid-template-columns: 1fr; }
+}

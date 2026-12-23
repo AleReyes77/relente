@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="portada" data-tono="vaho" data-cuadro="portada">
+  <div class="portada__pie" data-proteger>
+    <h1>Perfume hecho a tu medida</h1>
+    <p>El relente es el agua que el aire suelta de noche. Aquí la guardamos en un frasco, mezclada con lo que tú elijas.</p>
+    <div class="portada__acciones">
+      <a class="boton boton--lleno" href="/laboratorio" data-iman>Crear mi perfume</a>
+      <p class="portada__pista"><svg class="icono" aria-hidden="true"><use href="#i-dedo"/></svg><span data-raton>Limpia el vidrio con el cursor</span><span data-tacto>Limpia el vidrio con el dedo</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="cinetica" data-tono="vaho" data-cuadro="cinetica" aria-label="El aire suelta su agua">
+  <p class="cinetica__linea" data-linea>El aire</p>
+  <p class="cinetica__linea" data-linea>suelta</p>
+  <p class="cinetica__linea" data-linea>su agua</p>
+  <p class="cinetica__texto">Durante el día el aire se carga de todo lo que toca: la tierra, la fruta, el humo de una cocina. Cuando baja la temperatura ya no puede sostenerlo y lo deja caer. Un perfume hace lo mismo sobre la piel.</p>
+</section>
+
+<section class="viaje" id="materias" data-tono="noche" data-cuadro="viaje" aria-labelledby="viaje-titulo">
+  <div class="viaje__escena">
+    <h2 class="viaje__titulo" id="viaje-titulo">Doce materias. Estas seis, para empezar.</h2>
+    <ol class="viaje__lista">
+      {% for material in journey %}
+      <li class="viaje__materia" data-materia="{{ material.slug }}">
+        <h3 class="viaje__nombre">{{ material.name }}</h3>
+        <div class="viaje__detalle">
+          <svg class="icono icono--grande" aria-hidden="true"><use href="#i-{{ material.slug }}"/></svg>
+          <p>{{ material.description }}</p>
+          <p class="viaje__momento"><b>{{ material.stage.label() }}</b> {{ material.stage.window() }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    <div class="viaje__avance" aria-hidden="true">{% for material in journey %}<i></i>{% endfor %}</div>
+  </div>
+</section>
+
+<section class="pelicula" data-tono="noche" data-tapa aria-labelledby="pelicula-titulo">
+  <div class="pelicula__marco">
+    <video id="pelicula" poster="/static/video/relente.webp" muted loop playsinline preload="none" aria-label="Un dedo dibuja sobre un vidrio empañado; tinta, niebla y humo se mezclan hasta formar el frasco.">
+      <source src="/static/video/relente.mp4" type="video/mp4">
+    </video>
+    <h2 class="pelicula__titulo" id="pelicula-titulo">Antes de oler, mira.</h2>
+    <div class="pelicula__controles">
+      <button class="boton boton--redondo" type="button" data-video="pausa" aria-label="Pausar video"><svg class="icono" aria-hidden="true"><use href="#i-pausa"/></svg></button>
+      <button class="boton boton--redondo" type="button" data-video="sonido" aria-label="Activar sonido"><svg class="icono" aria-hidden="true"><use href="#i-silencio"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<section class="proceso" id="proceso" data-tono="vaho" data-tapa aria-labelledby="proceso-titulo">
+  <h2 id="proceso-titulo">De tu mezcla a tu puerta, en unas cuatro semanas</h2>
+  <ol class="proceso__pasos">
+    <li>
+      <figure class="mascara mascara--gota" data-capa="0.12"><img src="/static/img/materias/mandarina-800.webp" alt="Mandarina con hojas en un cuenco oscuro" width="800" height="500" loading="lazy"></figure>
+      <h3>Eliges la mezcla</h3>
+      <p>Hasta tres materias, la proporción de cada una y la intensidad. El precio se actualiza mientras decides.</p>
+    </li>
+    <li>
+      <figure class="mascara mascara--piedra" data-capa="-0.08"><img src="/static/img/materias/cacao-800.webp" alt="Cacao, canela y anís sobre pizarra" width="800" height="500" loading="lazy"></figure>
+      <h3>Pesamos cada gota</h3>
+      <p>Una sola persona prepara tu frasco de principio a fin y firma la etiqueta de atrás.</p>
+    </li>
+    <li>
+      <figure class="mascara mascara--hoja" data-capa="0.18"><img src="/static/img/materias/cedro-800.webp" alt="Corteza y rama de cedro con luz lateral" width="800" height="500" loading="lazy"></figure>
+      <h3>Reposa 21 días</h3>
+      <p>A oscuras y a temperatura estable. Es lo que hace que tres olores se vuelvan uno.</p>
+    </li>
+    <li>
+      <figure class="mascara mascara--luna" data-capa="-0.04"><img src="/static/img/materias/azahar-800.webp" alt="Flores de azahar entre hojas" width="800" height="500" loading="lazy"></figure>
+      <h3>Llega con tu nombre</h3>
+      <p>Grabado en el vidrio, no en una etiqueta. Incluye una muestra para probar antes de abrir el frasco.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="casa" data-tono="vaho" data-tapa aria-labelledby="casa-titulo">
+  <div class="casa__cabeza">
+    <h2 id="casa-titulo">O parte de una de las nuestras</h2>
+    <p>Seis mezclas de la casa. Ábrelas, cámbialas y ponles otro nombre.</p>
+  </div>
+  <ul class="casa__fila" tabindex="0" aria-label="Mezclas de la casa">
+    {% for perfume in house %}
+    <li>
+      <a class="gota" href="/p/{{ perfume.code }}" data-cursor="Abrir">
+        <svg class="gota__forma" viewBox="0 0 200 260" aria-hidden="true">
+          <defs>
+            <radialGradient id="g-{{ perfume.code }}" cx="36%" cy="60%" r="70%"><stop offset="0" stop-color="{{ perfume.quote.color }}" stop-opacity=".62"/><stop offset=".62" stop-color="{{ perfume.quote.color }}"/><stop offset="1" stop-color="{{ perfume.quote.color }}" stop-opacity=".86"/></radialGradient>
+          </defs>
+          <path fill="url(#g-{{ perfume.code }})" d="M100 6c6 44 82 92 82 162a82 82 0 0 1-164 0C18 98 94 50 100 6Z"/>
+          <path class="gota__brillo" d="M48 150c2-24 16-44 30-60"/>
+          <path class="gota__brillo gota__brillo--bajo" d="M100 232c30 0 56-20 62-50"/>
+        </svg>
+        <span class="gota__nombre">{{ perfume.name }}</span>
+        <span class="gota__materias">{{ perfume.ingredients() }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="precio" id="precio" data-tono="vaho" data-tapa aria-labelledby="precio-titulo">
+  <h2 id="precio-titulo">Una vez, o cada dos meses</h2>
+  <div class="precio__planes">
+    <article>
+      <h3>Una vez</h3>
+      <p class="precio__cifra"><small>desde</small> {{ from_cents|dollars }}</p>
+      <p>Tu frasco grabado, en 30, 50 o 100 ml. La fórmula queda guardada por si quieres repetirla.</p>
+    </article>
+    <article class="precio__recarga">
+      <h3>Recarga</h3>
+      <p class="precio__cifra"><small>desde</small> {{ from_refill_cents|dollars }}</p>
+      <p>La misma mezcla cada dos meses, con 20 % menos. Puedes cambiarla, saltarte un envío o cancelar cuando quieras.</p>
+    </article>
+  </div>
+  <a class="boton boton--lleno" href="/laboratorio" data-iman>Crear mi perfume</a>
+</section>
+
+<section class="dudas" data-tono="vaho" data-tapa aria-labelledby="dudas-titulo">
+  <h2 id="dudas-titulo">Antes de decidir</h2>
+  <div class="dudas__lista">
+    <details><summary>¿Y si no me gusta?</summary><p>Con cada frasco va una muestra de 2 ml. Pruébala primero: si no es lo que esperabas y el frasco sigue cerrado, ajustamos la mezcla una vez sin costo.</p></details>
+    <details><summary>¿Cuánto dura sobre la piel?</summary><p>Depende de la mezcla. El laboratorio te da una estimación en horas: las materias de fondo y la intensidad Aguacero duran más; las de salida se van antes.</p></details>
+    <details><summary>¿Puedo regalar uno?</summary><p>Sí. Graba el nombre de esa persona y envíale el enlace del perfume antes de que llegue el frasco.</p></details>
+    <details><summary>¿Se puede comprar de verdad?</summary><p>Todavía no. Relente es una marca ficticia creada como demostración: puedes registrar un pedido de prueba, pero no se cobra ni se envía nada.</p></details>
+  </div>
+</section>
+
+<section class="cierre" data-tono="vaho" data-cuadro="cierre">
+  <div class="cierre__pie" data-proteger>
+    <h2>Deja algo escrito</h2>
+    <p>El vidrio se vuelve a empañar en unos segundos. Si te gusta lo que dibujaste, guárdalo.</p>
+    <a class="boton boton--lleno" href="/laboratorio" data-iman>Crear mi perfume</a>
+  </div>
+  {% include "partials/pie.html" %}
+</section>
+{% endblock %}
+{% block data %}<script type="application/json" id="datos">{{ data|safe }}</script>{% endblock %}

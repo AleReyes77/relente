@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="ficha" data-tono="noche">
+  <div class="ficha__texto">
+    <h1>{{ perfume.name }}</h1>
+    <p class="ficha__historia">{{ perfume.quote.story }}</p>
+    <div class="ficha__acciones">
+      <a class="boton boton--lleno" href="/pedido/{{ perfume.code }}" data-iman>Pedirlo por {{ perfume.quote.price_cents|dollars }}</a>
+      <button class="boton boton--vidrio" type="button" id="compartir">Compartir</button>
+      <a class="boton boton--vidrio" href="/laboratorio?desde={{ perfume.code }}">Cambiar la mezcla</a>
+    </div>
+  </div>
+  <div class="ficha__datos">
+    <h2>Qué lleva</h2>
+    <ul class="composicion">
+      {% for share in perfume.quote.shares %}
+      <li data-color="{{ share.color }}">
+        <svg class="icono" aria-hidden="true"><use href="#i-{{ share.slug }}"/></svg>
+        <span class="composicion__nombre">{{ share.name }}<small>{{ share.stage }}, {{ share.window }}</small></span>
+        <b>{{ share.percent }} %</b>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="ficha__notas">{{ perfume.strength_label }}, {{ perfume.quote.oil_percent }} % de aceites. Frasco de {{ perfume.ml() }} ml. Dura unas {{ perfume.quote.hold_hours }} horas sobre la piel.</p>
+  </div>
+</article>
+{% endblock %}
+{% block data %}<script type="application/json" id="datos">{{ data|safe }}</script>{% endblock %}

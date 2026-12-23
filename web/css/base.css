@@ -1,0 +1,72 @@
+@font-face {
+  font-family: "Google Sans Flex";
+  src: url("/static/fonts/google-sans-flex.woff2") format("woff2");
+  font-weight: 1 1000;
+  font-stretch: 25% 151%;
+  font-display: swap;
+}
+
+:root {
+  --vaho: #c6d2cf;
+  --vaho-claro: #e1e9e6;
+  --vidrio: #0c2a27;
+  --noche: #051616;
+  --liquido: #8e1f56;
+
+  --margen: clamp(1.15rem, 3.4vw, 3.5rem);
+  --texto: clamp(1rem, 0.95rem + 0.25vw, 1.175rem);
+  --sub: clamp(1.35rem, 1.15rem + 0.9vw, 2rem);
+  --titulo: clamp(2.1rem, 1.3rem + 3.3vw, 4.6rem);
+  --salida: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--vaho);
+  color: var(--vidrio);
+  font: 400 var(--texto) / 1.5 "Google Sans Flex", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body { margin: 0; overflow-x: clip; min-height: 100svh; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+legend { padding: 0; }
+img, svg, video { display: block; max-width: 100%; }
+button, input, select { font: inherit; color: inherit; }
+a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+[hidden] { display: none !important; }
+
+/* Los titulares crecen a lo ancho, no en grosor: como el aire al expandirse. */
+h1, h2 { font-weight: 420; line-height: 1.02; letter-spacing: -0.022em; text-wrap: balance; }
+h3 { font-weight: 500; font-size: var(--sub); line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; }
+h2 { font-size: var(--titulo); }
+p { text-wrap: pretty; }
+
+::selection { background: var(--liquido); color: #fff; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 6px; }
+main:focus { outline: none; }
+
+.lienzo { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: -1; background: linear-gradient(160deg, var(--vaho-claro), #a9bab7); }
+/* Sin escena 3D el fondo sigue la tinta de cada página. */
+.sin-escena .lienzo { visibility: hidden; }
+.sin-escena main [data-tono="noche"] { background: radial-gradient(circle at 25% 15%, #17423d, var(--noche) 65%); }
+.sin-escena .viaje__escena, .sin-escena .laboratorio, .sin-escena .ficha { background: linear-gradient(rgb(5 22 22 / 0.3), rgb(5 22 22 / 0.5)), var(--foto, none) center / cover; }
+.sin-escena .portada__pista { visibility: hidden; }
+.sin-escena .portada { background: center 22% / min(86vw, 60rem) no-repeat url("/static/img/marca.svg"), linear-gradient(160deg, var(--vaho-claro), #a9bab7); }
+
+main { transition: opacity 0.4s ease; }
+.saliendo main { opacity: 0; pointer-events: none; transition-duration: 0.28s; }
+
+.saltar { position: fixed; z-index: 30; top: 0.75rem; left: 0.75rem; padding: 0.6rem 1.1rem; border-radius: 99px; background: var(--vidrio); color: var(--vaho-claro); transform: translateY(-200%); }
+.saltar:focus { transform: none; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}

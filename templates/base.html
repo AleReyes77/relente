@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ shell.title }}</title>
+  <meta name="description" content="{{ shell.description }}">
+  {% if shell.indexed %}<link rel="canonical" href="{{ shell.url }}">{% else %}<meta name="robots" content="noindex">{% endif %}
+  <meta name="theme-color" content="#c6d2cf">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Relente">
+  <meta property="og:locale" content="es_NI">
+  <meta property="og:title" content="{{ shell.title }}">
+  <meta property="og:description" content="{{ shell.description }}">
+  <meta property="og:url" content="{{ shell.url }}">
+  <meta property="og:image" content="{{ shell.card }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ shell.css }}">
+  <script type="module" src="{{ shell.js }}"></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+  {% include "partials/iconos.html" %}
+  <canvas class="lienzo" id="lienzo" aria-hidden="true"></canvas>
+
+  <header class="cabecera" id="cabecera">
+    <a class="cabecera__marca" href="/" aria-label="Relente, inicio">
+      <svg viewBox="0 0 708 258" aria-hidden="true"><path id="marca-trazo" d="{% include "partials/marca-trazo.txt" %}"/></svg>
+    </a>
+    <nav class="cabecera__nav" aria-label="Principal">
+      <a href="/#materias">Materias</a>
+      <a href="/#proceso">Cómo se hace</a>
+      <a href="/#precio">Precio</a>
+    </nav>
+    <a class="boton boton--fino" href="/laboratorio" data-iman>Crear mi perfume</a>
+  </header>
+
+  <main id="contenido" data-escena="{{ shell.scene }}" tabindex="-1">
+    {% block content %}{% endblock %}
+    {% block data %}{% endblock %}
+  </main>
+
+  <button class="boton boton--vidrio guardar" id="guardar-dibujo" type="button" hidden>
+    <svg class="icono" aria-hidden="true"><use href="#i-dedo"/></svg>Guardar mi dibujo
+  </button>
+  <div class="cursor" id="cursor" aria-hidden="true"><span></span></div>
+  <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+  <noscript><p class="aviso aviso--fijo">Para mezclar tu perfume necesitas activar JavaScript en el navegador.</p></noscript>
+</body>
+</html>

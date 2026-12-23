@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="laboratorio" data-tono="noche">
+  <div class="laboratorio__frasco" aria-hidden="true"></div>
+  <form class="panel" id="mezcla" novalidate>
+    <h1>Crea tu perfume</h1>
+
+    <fieldset class="panel__bloque">
+      <legend>Elige hasta tres materias</legend>
+      {% for group in stages %}
+      <div class="materias">
+        <p class="materias__momento"><b>{{ group.stage.label() }}</b> {{ group.stage.window() }}</p>
+        <div class="materias__lista">
+          {% for material in group.materials %}
+          <label class="materia" data-color="{{ material.color }}">
+            <input type="checkbox" name="material" value="{{ material.slug }}">
+            <span><svg class="icono" aria-hidden="true"><use href="#i-{{ material.slug }}"/></svg>{{ material.name }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </fieldset>
+
+    <section class="panel__bloque" aria-labelledby="proporcion-titulo">
+      <h2 id="proporcion-titulo">Proporción</h2>
+      <div class="barra" id="barra" aria-hidden="true"></div>
+      <ul class="proporciones" id="proporciones"></ul>
+      <p class="panel__vacio" id="sin-materias">Elige una materia y aparecerá aquí.</p>
+    </section>
+
+    <div class="panel__pareja">
+      <fieldset class="panel__bloque">
+        <legend>Intensidad</legend>
+        <div class="segmentos">
+          {% for strength in strengths %}
+          <label><input type="radio" name="strength" value="{{ strength.as_str() }}"{% if loop.index0 == 1 %} checked{% endif %}><span>{{ strength.label() }}<small>{{ strength.oil_percent() }} %</small></span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <fieldset class="panel__bloque">
+        <legend>Tamaño</legend>
+        <div class="segmentos">
+          {% for size in sizes %}
+          <label><input type="radio" name="size" value="{{ size.ml() }}"{% if loop.index0 == 1 %} checked{% endif %}><span>{{ size.ml() }}<small>ml</small></span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="panel__bloque campo">
+      <label for="nombre">Nombre grabado en el frasco</label>
+      <input id="nombre" name="name" type="text" maxlength="22" autocomplete="off" placeholder="Patio mojado" aria-describedby="nombre-error">
+      <p class="campo__error" id="nombre-error" hidden></p>
+    </div>
+
+    <div class="resumen" aria-live="polite">
+      <p class="resumen__historia" id="historia">Tu perfume se describe aquí en cuanto elijas la primera materia.</p>
+      <div class="resumen__cifras">
+        <p><b id="precio">$0</b><small id="recarga"></small></p>
+        <p><b id="duracion">0 h</b><small>sobre la piel</small></p>
+      </div>
+      <button class="boton boton--lleno" type="submit" data-iman disabled>Guardar mi perfume</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block data %}<script type="application/json" id="datos">{{ data|safe }}</script>{% endblock %}

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% if status == 404 %}Página no encontrada{% else %}Algo salió mal{% endif %} | Relente</title>
+  <link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/error.css">
+</head>
+<body>
+  <main id="contenido">
+    <svg viewBox="0 0 708 258" aria-hidden="true"><path d="{% include "partials/marca-trazo.txt" %}"/></svg>
+    <h1>{% if status == 404 %}Aquí no hay nada, ni huella{% else %}{{ message }}{% endif %}</h1>
+    {% if status == 404 %}<p>El enlace está incompleto o el perfume que buscas ya no existe.</p>{% endif %}
+    <p><a href="/">Ir al inicio</a> <a href="/laboratorio">Crear un perfume</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="vaho" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3eae7"/><stop offset="1" stop-color="#a9bab7"/></linearGradient>
+    <radialGradient id="luz" cx="0.74" cy="0.55" r="0.5"><stop offset="0" stop-color="{{ perfume.quote.color }}" stop-opacity="0.75"/><stop offset="1" stop-color="{{ perfume.quote.color }}" stop-opacity="0"/></radialGradient>
+    <radialGradient id="liquido" cx="0.36" cy="0.6" r="0.72"><stop offset="0" stop-color="{{ perfume.quote.color }}" stop-opacity="0.7"/><stop offset="0.6" stop-color="{{ perfume.quote.color }}"/><stop offset="1" stop-color="#0c2a27"/></radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#vaho)"/>
+  <rect width="1200" height="630" fill="url(#luz)"/>
+  <g transform="translate(748 56) scale(1.98)">
+    <path fill="#0c2a27" fill-opacity="0.16" d="M100 12c6 44 82 92 82 162a82 82 0 0 1-164 0C18 104 94 56 100 12Z" transform="translate(8 8)"/>
+    <path fill="url(#liquido)" d="M100 6c6 44 82 92 82 162a82 82 0 0 1-164 0C18 98 94 50 100 6Z"/>
+    <path fill="none" stroke="#fff" stroke-opacity="0.8" stroke-width="7" stroke-linecap="round" d="M48 150c2-24 16-44 30-60"/>
+    <path fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round" d="M100 232c30 0 56-20 62-50"/>
+  </g>
+  <g fill="none" stroke="#0c2a27" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" transform="translate(66 52) scale(0.3)"><path d="{% include "partials/marca-trazo.txt" %}"/></g>
+  <text x="70" y="400" font-size="{% if perfume.name.chars().count() > 14 %}64{% else %}92{% endif %}" fill="#0c2a27">{{ perfume.name }}</text>
+  <text x="72" y="462" font-size="34" fill="#0c2a27">{{ perfume.ingredients() }}</text>
+  <text x="72" y="556" font-size="26" fill="#0c2a27" fill-opacity="0.8">Crea el tuyo en Relente</text>
+</svg>
