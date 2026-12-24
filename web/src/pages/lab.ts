@@ -8,6 +8,7 @@ import { besidePanel, frostPanel } from "./views";
 
 interface LabData {
   materials: Material[];
+  sold_out: string[];
   house: Perfume[];
 }
 
@@ -16,7 +17,7 @@ const DEFAULT_PARTS = 3;
 const START: [string, number][] = [["lluvia", 2], ["higo", 3]];
 
 export function lab({ main, signal }: PageContext, stage: Scenery, go: (href: string) => Promise<void>): void {
-  const { materials, house } = pageData<LabData>(main);
+  const { materials, sold_out: soldOut, house } = pageData<LabData>(main);
   const bySlug = new Map(materials.map((material) => [material.slug, material]));
   const doses = new Map<string, number>();
   const form = need<HTMLFormElement>("#mezcla", main);
@@ -165,9 +166,13 @@ export function lab({ main, signal }: PageContext, stage: Scenery, go: (href: st
     );
   });
 
+  const available = (slug: string) => !soldOut.includes(slug);
+  const startFresh = () => START.filter(([slug]) => available(slug)).forEach(([slug, parts]) => doses.set(slug, parts));
   const load = (perfume: Perfume) => {
     doses.clear();
-    for (const share of perfume.shares) doses.set(share.slug, share.parts);
+    for (const share of perfume.shares) if (available(share.slug)) doses.set(share.slug, share.parts);
+    const missing = perfume.shares.filter((share) => !available(share.slug)).map((share) => share.name);
+    if (missing.length) notify(`Por ahora no hay ${missing.join(" ni ")}. Prueba con otra materia.`);
     need<HTMLInputElement>(`input[name=strength][value="${perfume.strength}"]`, form).checked = true;
     need<HTMLInputElement>(`input[name=size][value="${perfume.size_ml}"]`, form).checked = true;
     name.value = perfume.name;
@@ -184,13 +189,13 @@ export function lab({ main, signal }: PageContext, stage: Scenery, go: (href: st
       .then(load)
       .catch(() => {
         if (signal.aborted) return;
-        START.forEach(([slug, parts]) => doses.set(slug, parts));
+        startFresh();
         notify("No encontramos ese perfume, así que empezamos uno nuevo.");
       })
       .finally(() => { if (!signal.aborted) begin(); });
   } else {
     if (known) load(known);
-    else START.forEach(([slug, parts]) => doses.set(slug, parts));
+    else startFresh();
     begin();
   }
 

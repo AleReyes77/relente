@@ -10,6 +10,7 @@ import { home } from "./pages/home";
 import { lab } from "./pages/lab";
 import { orderPage } from "./pages/order";
 import { perfumePage } from "./pages/perfume";
+import { trackingPage } from "./pages/tracking";
 import { flatScenery, type Scenery } from "./scene/scenery";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -91,6 +92,7 @@ const router = new Router({
     else if (scene === "laboratorio") lab(context, stage, (href) => router.go(href));
     else if (scene === "perfume") perfumePage(context, stage);
     else if (scene === "pedido") orderPage(context, stage);
+    else if (scene === "seguimiento") trackingPage(context, stage);
     magnetize(document, context.signal);
     lenis?.resize();
     ScrollTrigger.refresh();

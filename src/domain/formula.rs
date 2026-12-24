@@ -1,6 +1,6 @@
 //! Una fórmula: de una a tres materias, una intensidad y un frasco.
 
-use std::{fmt, str::FromStr};
+use std::{collections::HashSet, fmt, str::FromStr};
 
 use serde::{Deserialize, Serialize};
 
@@ -22,6 +22,8 @@ pub enum FormulaError {
     Repeated(&'static str),
     #[error("La proporción de cada materia va de 1 a {MAX_PARTS}.")]
     PartsOutOfRange,
+    #[error("«{0}» se agotó por ahora. Elige otra materia.")]
+    SoldOut(&'static str),
     #[error("Escribe un nombre para grabarlo en el frasco.")]
     NameEmpty,
     #[error("El nombre admite hasta {MAX_NAME_CHARS} caracteres.")]
@@ -229,18 +231,42 @@ impl Formula {
         self.doses.iter().map(|dose| u32::from(dose.parts)).sum()
     }
 
-    /// Porcentaje de cada materia. Siempre suma 100 (método del resto mayor).
+    /// Rechaza la mezcla si lleva una materia agotada.
+    pub fn ensure_available(&self, sold_out: &HashSet<String>) -> Result<(), FormulaError> {
+        match self.doses.iter().find(|dose| sold_out.contains(dose.material.slug)) {
+            Some(dose) => Err(FormulaError::SoldOut(dose.material.name)),
+            None => Ok(()),
+        }
+    }
+
+    /// Porcentaje de cada materia. Siempre suma 100.
     pub fn shares(&self) -> Vec<(&'static Material, u32)> {
+        self.split(100)
+    }
+
+    /// Aceites del frasco, en centésimas de mililitro: 50 ml al 15 % son 7,50 ml.
+    pub fn oil_volume(&self) -> u32 {
+        self.size.ml() * self.strength.oil_percent()
+    }
+
+    /// Cuánto se vierte de cada materia, en centésimas de mililitro.
+    pub fn pours(&self) -> Vec<(&'static Material, u32)> {
+        self.split(self.oil_volume())
+    }
+
+    /// Reparte una cantidad entera según las partes, sin perder ni una unidad
+    /// (método del resto mayor).
+    fn split(&self, amount: u32) -> Vec<(&'static Material, u32)> {
         let total = self.total_parts();
         let mut shares: Vec<_> = self
             .doses
             .iter()
             .map(|dose| {
-                let scaled = u32::from(dose.parts) * 100;
+                let scaled = u32::from(dose.parts) * amount;
                 (dose.material, scaled / total, scaled % total)
             })
             .collect();
-        let missing = 100 - shares.iter().map(|(_, share, _)| share).sum::<u32>();
+        let missing = amount - shares.iter().map(|(_, share, _)| share).sum::<u32>();
         let mut by_remainder: Vec<usize> = (0..shares.len()).collect();
         by_remainder.sort_by_key(|&index| std::cmp::Reverse(shares[index].2));
         for index in by_remainder.into_iter().take(missing as usize) {
@@ -333,6 +359,22 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn the_recipe_fills_the_bottle_exactly() {
+        // 50 ml al 15 % son 7,50 ml de aceites: 2/7 de lluvia, 3/7 de higo y 2/7 de cedro.
+        let mix = formula(&[("lluvia", 2), ("higo", 3), ("cedro", 2)]).expect("válida");
+        let pours: Vec<_> = mix.pours().iter().map(|(material, amount)| (material.slug, *amount)).collect();
+        assert_eq!(pours, [("lluvia", 214), ("higo", 322), ("cedro", 214)]);
+        assert_eq!(mix.oil_volume(), 750);
+    }
+
+    #[test]
+    fn a_sold_out_material_blocks_the_mix() {
+        let mix = formula(&[("rosa", 1), ("cedro", 1)]).expect("válida");
+        assert_eq!(mix.ensure_available(&HashSet::new()), Ok(()));
+        assert_eq!(mix.ensure_available(&HashSet::from(["cedro".to_owned()])), Err(FormulaError::SoldOut("Cedro")));
     }
 
     #[test]

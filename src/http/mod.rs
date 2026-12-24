@@ -60,13 +60,15 @@ pub fn app(config: Config, store: Store) -> anyhow::Result<Router> {
     let config = &state.config;
 
     // Cotizar ocurre en cada ajuste del laboratorio; guardar, muy de vez en cuando.
+    // Consultar un pedido va con los lentos: así no se pueden probar números al azar.
     let read_limit = RateLimit::per_minute(240, 60, config.trust_proxy);
     let write_limit = RateLimit::per_minute(20, 8, config.trust_proxy);
-    let admin_limit = RateLimit::per_minute(60, 20, config.trust_proxy);
+    let admin_limit = RateLimit::per_minute(120, 40, config.trust_proxy);
 
     let writes = Router::new()
         .route("/api/formulas", post(api::save_formula))
         .route("/api/orders", post(api::place_order))
+        .route("/api/orders/find", post(api::find_order))
         .route_layer(middleware::from_fn_with_state(write_limit, limit::enforce));
     let reads = Router::new()
         .route("/api/quote", post(api::quote))
@@ -74,15 +76,21 @@ pub fn app(config: Config, store: Store) -> anyhow::Result<Router> {
         .route("/p/{code}/tarjeta.png", get(pages::card))
         .route_layer(middleware::from_fn_with_state(read_limit, limit::enforce));
     let admin = Router::new()
-        .route("/admin", get(admin::orders))
-        .route("/admin/orders/{number}/status", post(admin::set_status))
-        .route_layer(middleware::from_fn_with_state(state.clone(), admin::require_password))
+        .route("/admin", get(admin::orders::list))
+        .route("/admin/orders/{number}", get(admin::orders::sheet))
+        .route("/admin/orders/{number}/status", post(admin::orders::set_status))
+        .route("/admin/orders/{number}/details", post(admin::orders::correct))
+        .route("/admin/orders/{number}/delete", post(admin::orders::delete))
+        .route("/admin/materials", get(admin::materials::list))
+        .route("/admin/materials/{slug}", post(admin::materials::set))
+        .route_layer(middleware::from_fn_with_state(state.clone(), admin::guard))
         .route_layer(middleware::from_fn_with_state(admin_limit, limit::enforce));
     let site = Router::new()
         .route("/", get(pages::home))
         .route("/laboratorio", get(pages::lab))
         .route("/p/{code}", get(pages::perfume))
         .route("/pedido/{code}", get(pages::order))
+        .route("/seguimiento", get(pages::tracking))
         .route("/robots.txt", get(pages::robots))
         .route("/sitemap.xml", get(pages::sitemap))
         .route("/health/live", get(|| async { "ok" }))
