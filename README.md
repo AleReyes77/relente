@@ -15,7 +15,7 @@ Una casa de perfumes a medida. El sitio es un vidrio empañado: se limpia con el
 
 ## Empezar
 
-Hace falta [Rust](https://rustup.rs) 1.88 o posterior, un compilador de C (SQLite se compila con el proyecto) y Node 22 o posterior.
+Hace falta [Rust](https://rustup.rs) 1.94 o posterior, un compilador de C (SQLite se compila con el proyecto) y Node 22 o posterior.
 
 ```powershell
 npm install

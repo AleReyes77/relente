@@ -1,4 +1,4 @@
-use sqlx::{Row, sqlite::SqliteRow};
+use sqlx::{AssertSqlSafe, Row, sqlite::SqliteRow};
 
 use super::{SavedFormula, Store, StoreError, is_unique_violation, now, random_code};
 use crate::domain::{Order, OrderStatus, Plan, order::Delivery};
@@ -6,6 +6,12 @@ use crate::domain::{Order, OrderStatus, Plan, order::Delivery};
 const COLUMNS: &str = "SELECT o.number, o.formula_code, f.name AS formula_name, o.plan, o.total_cents,
     o.customer, o.email, o.address, o.city, o.country, o.status, o.note, o.created_at
     FROM orders o JOIN formulas f ON f.code = o.formula_code";
+
+/// Completa la consulta de pedidos. Solo admite texto escrito en el código:
+/// lo que llega de fuera viaja siempre aparte, con `bind`.
+fn select(rest: &'static str) -> AssertSqlSafe<String> {
+    AssertSqlSafe(format!("{COLUMNS} {rest}"))
+}
 
 impl Store {
     /// Guarda un pedido. Repetir la misma `idempotency_key` devuelve el original.
@@ -55,13 +61,12 @@ impl Store {
     ) -> Result<Vec<Order>, StoreError> {
         // SQLite no sabe que «Lucía» y «lucia» son lo mismo: con texto que buscar,
         // se leen todos (-1 = sin límite) y se compara aquí.
-        let rows = sqlx::query(&format!(
-            "{COLUMNS} WHERE ?1 IS NULL OR o.status = ?1 ORDER BY o.created_at DESC, o.rowid DESC LIMIT ?2"
-        ))
-        .bind(status.map(OrderStatus::as_str))
-        .bind(if search.is_empty() { i64::from(limit) } else { -1 })
-        .fetch_all(&self.pool)
-        .await?;
+        let rows =
+            sqlx::query(select("WHERE ?1 IS NULL OR o.status = ?1 ORDER BY o.created_at DESC, o.rowid DESC LIMIT ?2"))
+                .bind(status.map(OrderStatus::as_str))
+                .bind(if search.is_empty() { i64::from(limit) } else { -1 })
+                .fetch_all(&self.pool)
+                .await?;
         rows.iter()
             .map(Order::try_from)
             .filter(|order| order.as_ref().map_or(true, |order| order.matches(search)))
@@ -80,7 +85,7 @@ impl Store {
     }
 
     pub async fn order(&self, number: &str) -> Result<Order, StoreError> {
-        let row = sqlx::query(&format!("{COLUMNS} WHERE o.number = ?"))
+        let row = sqlx::query(select("WHERE o.number = ?"))
             .bind(number)
             .fetch_optional(&self.pool)
             .await?
@@ -121,7 +126,7 @@ impl Store {
     }
 
     async fn order_by_key(&self, key: &str) -> Result<Order, StoreError> {
-        let row = sqlx::query(&format!("{COLUMNS} WHERE o.idempotency_key = ?"))
+        let row = sqlx::query(select("WHERE o.idempotency_key = ?"))
             .bind(key)
             .fetch_optional(&self.pool)
             .await?
