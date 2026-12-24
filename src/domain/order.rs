@@ -76,6 +76,16 @@ impl OrderStatus {
             Self::Cancelado => "Cancelado",
         }
     }
+
+    /// Lo que lee quien consulta su pedido.
+    pub fn explanation(self) -> &'static str {
+        match self {
+            Self::Pendiente => "Lo recibimos. Empezamos a prepararlo en cuanto se confirme el pago.",
+            Self::Macerando => "Ya está mezclado. Reposa 21 días a oscuras antes de salir.",
+            Self::Enviado => "Va en camino a la dirección que nos diste.",
+            Self::Cancelado => "Este pedido se canceló. No se preparará ni se cobrará.",
+        }
+    }
 }
 
 impl FromStr for OrderStatus {
@@ -115,6 +125,13 @@ pub struct RawDelivery {
     pub address: String,
     pub city: String,
     pub country: String,
+}
+
+/// De vuelta a texto, para llenar el formulario con el que se corrige.
+impl From<Delivery> for RawDelivery {
+    fn from(Delivery { customer, email, address, city, country }: Delivery) -> Self {
+        Self { customer, email, address, city, country }
+    }
 }
 
 impl Delivery {
@@ -161,7 +178,32 @@ pub struct Order {
     pub total_cents: u32,
     pub delivery: Delivery,
     pub status: OrderStatus,
+    /// Nota del taller; nunca sale del panel.
+    pub note: String,
     pub created_at: i64,
+}
+
+impl Order {
+    /// Si todas las palabras buscadas aparecen en el pedido, sin importar tildes.
+    pub fn matches(&self, search: &str) -> bool {
+        let Delivery { customer, email, city, .. } = &self.delivery;
+        let text = fold(&[&self.number, &self.formula_name, customer, email, city].map(String::as_str).join(" "));
+        fold(search).split_whitespace().all(|word| text.contains(word))
+    }
+}
+
+/// Minúsculas y sin tildes: «lucia» encuentra a «Lucía».
+fn fold(text: &str) -> String {
+    let plain = |c| match c {
+        'á' | 'à' | 'ä' | 'â' => 'a',
+        'é' | 'è' | 'ë' | 'ê' => 'e',
+        'í' | 'ì' | 'ï' | 'î' => 'i',
+        'ó' | 'ò' | 'ö' | 'ô' => 'o',
+        'ú' | 'ù' | 'ü' | 'û' => 'u',
+        'ñ' => 'n',
+        other => other,
+    };
+    text.to_lowercase().chars().map(plain).collect()
 }
 
 #[cfg(test)]
@@ -198,6 +240,25 @@ mod tests {
         for bad in ["", "ana", "ana@", "@ejemplo.com", "ana@ejemplo", "a b@ejemplo.com", "a@b@c.com", "ana@.com"] {
             assert!(!looks_like_email(bad), "{bad:?} no debería pasar");
         }
+    }
+
+    #[test]
+    fn orders_are_found_without_accents_or_order() {
+        let order = Order {
+            number: "RL-7KQ2MD".into(),
+            formula_code: "finca".into(),
+            formula_name: "Ñandú".into(),
+            plan: Plan::UnaVez,
+            total_cents: 8_600,
+            delivery: Delivery::parse(&raw()).expect("datos válidos"),
+            status: OrderStatus::Pendiente,
+            note: String::new(),
+            created_at: 0,
+        };
+        for search in ["", "ana leon", "LEÓN prueba", "rl-7kq2", "nandu", "ejemplo.com"] {
+            assert!(order.matches(search), "{search:?} debería encontrarlo");
+        }
+        assert!(!order.matches("ana granada"));
     }
 
     #[test]

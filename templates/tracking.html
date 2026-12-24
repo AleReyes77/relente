@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="laboratorio" data-tono="noche">
+  <div class="laboratorio__frasco" aria-hidden="true"></div>
+  <div class="panel" id="panel">
+    <h1>¿En qué va tu perfume?</h1>
+
+    <form class="consulta" id="consulta" novalidate>
+      <div class="campo"><label for="number">Número de pedido</label><input id="number" name="number" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="RL-7KQ2MD" required></div>
+      <div class="campo"><label for="email">Correo con el que pediste</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+      <p class="campo__error" id="consulta-error" role="alert" hidden></p>
+      <button class="boton boton--lleno boton--ancho" type="submit" data-iman>Ver mi pedido</button>
+    </form>
+
+    <section class="recibo" id="resultado" tabindex="-1" aria-live="polite" hidden>
+      <h2 id="resultado-estado"></h2>
+      <p id="resultado-detalle"></p>
+      <dl>
+        <div><dt>Número</dt><dd id="resultado-numero"></dd></div>
+        <div><dt>Perfume</dt><dd><a id="resultado-perfume"></a></dd></div>
+        <div><dt>Envío</dt><dd id="resultado-plan"></dd></div>
+        <div><dt>Total</dt><dd id="resultado-total"></dd></div>
+        <div><dt>Pedido el</dt><dd id="resultado-fecha"></dd></div>
+      </dl>
+      <button class="boton boton--ancho" type="button" id="otra-consulta">Consultar otro pedido</button>
+    </section>
+  </div>
+</div>
+{% endblock %}

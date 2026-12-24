@@ -29,8 +29,9 @@
       </div>
     </fieldset>
 
+    {% if let Some(reason) = unavailable %}<p class="campo__error" role="alert">{{ reason }}</p>{% endif %}
     <p class="panel__nota">Es una demostración: el pedido queda registrado, pero no se cobra ni se envía. Puedes usar datos inventados.</p>
-    <button class="boton boton--lleno boton--ancho" type="submit" data-iman>Hacer el pedido</button>
+    <button class="boton boton--lleno boton--ancho" type="submit" data-iman{% if unavailable.is_some() %} disabled{% endif %}>Hacer el pedido</button>
   </form>
 
   <section class="panel recibo" id="recibo" tabindex="-1" hidden>
@@ -42,7 +43,7 @@
       <div><dt>Total</dt><dd id="recibo-total"></dd></div>
       <div><dt>Estado</dt><dd id="recibo-estado"></dd></div>
     </dl>
-    <p class="panel__nota">Guarda el número: es la referencia de tu pedido de prueba.</p>
+    <p class="panel__nota">Guarda el número. Con él y tu correo puedes <a id="recibo-enlace" href="/seguimiento">consultar tu pedido</a> cuando quieras.</p>
     <a class="boton boton--lleno" href="/laboratorio" data-iman>Crear otro perfume</a>
   </section>
 </div>

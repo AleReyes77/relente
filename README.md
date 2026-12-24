@@ -24,7 +24,7 @@ npm start
 
 El sitio abre en http://localhost:5540. En VS Code basta con **F5** («Abrir en el navegador»).
 
-La terminal muestra también el enlace al panel de pedidos, `/admin`, con el usuario `admin` y una clave nueva en cada arranque. Para fijarla, copia `.env.example` como `.env` y completa `ADMIN_PASSWORD`.
+La terminal muestra también el enlace al panel del taller, `/admin`, con el usuario `admin` y una clave nueva en cada arranque. Para fijarla, copia `.env.example` como `.env` y completa `ADMIN_PASSWORD`.
 
 ## Trabajar en el código
 
@@ -57,10 +57,14 @@ Las decisiones de diseño y sus motivos están en [docs/diseno.md](docs/diseno.m
 | `/p/<código>` | Perfume guardado, para compartir |
 | `/p/<código>/tarjeta.png` | Imagen de 1200×630 que se ve al pegar el enlace en un chat |
 | `/pedido/<código>` | Pedido |
-| `/admin` | Panel de pedidos |
+| `/seguimiento` | Consulta de un pedido con su número y el correo |
+| `/admin` | Pedidos: buscar, filtrar y cambiar el estado |
+| `/admin/orders/<número>` | Ficha de un pedido: hoja de preparación, datos de entrega, nota y borrado |
+| `/admin/materials` | Marcar materias agotadas; dejan de poder elegirse y pedirse |
 | `POST /api/quote` | Calcula fórmula, color, duración y precio sin guardar nada |
 | `POST /api/formulas`, `GET /api/formulas/<código>` | Guarda y lee un perfume |
 | `POST /api/orders` | Registra un pedido; repetir la misma clave no lo duplica |
+| `POST /api/orders/find` | Estado de un pedido, solo si coinciden número y correo |
 | `/health/live`, `/health/ready` | Estado del servidor |
 
 ## Publicarlo

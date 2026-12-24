@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}{% endblock %} | Taller de Relente</title>
+  <link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ css }}">
+</head>
+<body class="admin">
+  <nav class="admin__menu" aria-label="Panel">
+    <a href="/admin">Pedidos</a>
+    <a href="/admin/materials">Materias</a>
+    <a href="/">Ver el sitio</a>
+  </nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

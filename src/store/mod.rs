@@ -1,6 +1,7 @@
 //! Persistencia en `SQLite`.
 
 mod formulas;
+mod materials;
 mod orders;
 
 use std::{str::FromStr, time::Duration};

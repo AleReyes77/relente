@@ -35,4 +35,8 @@ Sin WebGL, las fotos y los paneles quedan a cargo del CSS y todo se puede compra
 - **Color en OKLab:** al mezclar azul con naranja sale un tono creíble, no gris.
 - **Pedidos idempotentes.** Cada formulario lleva una clave única. Si se corta la red y se reintenta, no hay dos pedidos.
 - **Todos los errores de un formulario a la vez,** cada uno junto a su campo.
+- **El panel no necesita JavaScript.** Son formularios HTML: funcionan en cualquier navegador y la ficha se puede imprimir para el taller.
+- **La hoja de preparación se calcula, no se guarda.** Sale de la mezcla con el mismo reparto exacto que los porcentajes, así que las cantidades siempre suman el frasco.
+- **Consultar un pedido no revela nada.** Número equivocado y correo equivocado responden igual, la dirección nunca se muestra y los intentos están limitados.
+- **Borrar borra.** Al eliminar un pedido no queda copia de los datos de la persona. El perfume, que no lleva datos personales, se conserva con su enlace.
 - **Seguridad:** política de contenido sin código en línea, comprobación de origen en los envíos, límite de peticiones por IP, tamaño máximo del cuerpo y comparación de la clave en tiempo constante.

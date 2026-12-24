@@ -11,10 +11,10 @@
       <div class="materias">
         <p class="materias__momento"><b>{{ group.stage.label() }}</b> {{ group.stage.window() }}</p>
         <div class="materias__lista">
-          {% for material in group.materials %}
-          <label class="materia" data-color="{{ material.color }}">
-            <input type="checkbox" name="material" value="{{ material.slug }}">
-            <span><svg class="icono" aria-hidden="true"><use href="#i-{{ material.slug }}"/></svg>{{ material.name }}</span>
+          {% for choice in group.choices %}
+          <label class="materia" data-color="{{ choice.material.color }}">
+            <input type="checkbox" name="material" value="{{ choice.material.slug }}"{% if choice.sold_out %} disabled{% endif %}>
+            <span><svg class="icono" aria-hidden="true"><use href="#i-{{ choice.material.slug }}"/></svg>{{ choice.material.name }}{% if choice.sold_out %}<small>agotada</small>{% endif %}</span>
           </label>
           {% endfor %}
         </div>

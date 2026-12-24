@@ -1,6 +1,9 @@
 //! Datos ya preparados para plantillas y para la API.
 
+use std::collections::HashSet;
+
 use serde::{Deserialize, Serialize};
+use time::{OffsetDateTime, macros::format_description};
 
 use super::{AppState, error::AppError};
 use crate::{
@@ -147,17 +150,24 @@ impl From<SavedFormula> for Perfume {
     }
 }
 
-pub struct StageGroup {
-    pub stage: Stage,
-    pub materials: Vec<&'static Material>,
+pub struct Choice {
+    pub material: &'static Material,
+    pub sold_out: bool,
 }
 
-pub fn materials_by_stage() -> Vec<StageGroup> {
+pub struct StageGroup {
+    pub stage: Stage,
+    pub choices: Vec<Choice>,
+}
+
+/// El catálogo por momentos, con lo que está agotado señalado.
+pub fn materials_by_stage(sold_out: &HashSet<String>) -> Vec<StageGroup> {
+    let choice = |material: &'static Material| Choice { material, sold_out: sold_out.contains(material.slug) };
     [Stage::Salida, Stage::Corazon, Stage::Fondo]
         .into_iter()
         .map(|stage| StageGroup {
             stage,
-            materials: CATALOG.iter().filter(|material| material.stage == stage).collect(),
+            choices: CATALOG.iter().filter(|material| material.stage == stage).map(choice).collect(),
         })
         .collect()
 }
@@ -166,6 +176,11 @@ pub fn materials_by_stage() -> Vec<StageGroup> {
 pub fn embed_json(value: &impl Serialize) -> Result<String, AppError> {
     let json = serde_json::to_string(value).map_err(|error| AppError::Internal(error.into()))?;
     Ok(json.replace('<', "\\u003c"))
+}
+
+pub fn format_date(timestamp: i64) -> String {
+    let format = format_description!("[day]/[month]/[year] [hour]:[minute] UTC");
+    OffsetDateTime::from_unix_timestamp(timestamp).ok().and_then(|date| date.format(&format).ok()).unwrap_or_default()
 }
 
 /// Filtros disponibles en las plantillas.
@@ -179,6 +194,11 @@ pub mod filters {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dates_are_readable() {
+        assert_eq!(format_date(0), "01/01/1970 00:00 UTC");
+    }
 
     #[test]
     fn embedded_json_cannot_close_its_script_tag() {

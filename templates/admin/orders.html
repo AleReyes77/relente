@@ -1,0 +1,50 @@
+{% extends "admin/base.html" %}
+{% block title %}Pedidos{% endblock %}
+{% block content %}
+<h1>Pedidos</h1>
+{% if total == 0 %}
+<p>Todavía no hay pedidos. Cuando alguien haga uno, aparecerá aquí.</p>
+{% else %}
+<form class="admin__buscar" method="get" action="/admin" role="search">
+  <label>Buscar <input name="q" type="search" value="{{ search }}" placeholder="Nombre, correo, ciudad o número"></label>
+  <label>Estado
+    <select name="estado">
+      <option value="">Todos ({{ total }})</option>
+      {% for (option, count) in counts %}<option value="{{ option.as_str() }}"{% if self.is_chosen(option) %} selected{% endif %}>{{ option.label() }} ({{ count }})</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit">Buscar</button>
+  {% if !search.is_empty() || status.is_some() %}<a href="/admin">Quitar filtros</a>{% endif %}
+</form>
+{% if rows.is_empty() %}
+<p>Ningún pedido coincide. Prueba con menos palabras o con otro estado.</p>
+{% else %}
+<p>{{ rows.len() }} de {{ total }}, del más reciente al más antiguo.{% if rows.len() == 200 %} Se muestran 200 como máximo: usa el buscador para llegar a los demás.{% endif %}</p>
+<div class="admin__tabla" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Número</th><th scope="col">Fecha</th><th scope="col">Perfume</th><th scope="col">Cliente</th><th scope="col">Destino</th><th scope="col">Total</th><th scope="col">Estado</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <th scope="row"><a href="/admin/orders/{{ row.order.number }}">{{ row.order.number }}</a></th>
+        <td>{{ row.placed }}</td>
+        <td>{{ row.order.formula_name }}<br>{{ row.order.plan.label() }}</td>
+        <td>{{ row.order.delivery.customer }}<br>{{ row.order.delivery.email }}</td>
+        <td>{{ row.order.delivery.city }}, {{ row.order.delivery.country }}</td>
+        <td>{{ row.order.total_cents|dollars }}</td>
+        <td>
+          <form method="post" action="/admin/orders/{{ row.order.number }}/status">
+            <select name="status" aria-label="Estado de {{ row.order.number }}">
+              {% for (option, _) in counts %}<option value="{{ option.as_str() }}"{% if *option == row.order.status %} selected{% endif %}>{{ option.label() }}</option>{% endfor %}
+            </select>
+            <button type="submit">Guardar</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

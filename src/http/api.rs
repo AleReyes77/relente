@@ -9,11 +9,14 @@ use super::{
     AppState,
     error::AppError,
     security::is_same_site,
-    view::{FormulaInput, Perfume, Quote},
+    view::{FormulaInput, Perfume, Quote, format_date},
 };
-use crate::domain::{
-    BottleName, Formula, Plan,
-    order::{Delivery, RawDelivery},
+use crate::{
+    domain::{
+        BottleName, Formula, Order, Plan,
+        order::{Delivery, RawDelivery},
+    },
+    store::StoreError,
 };
 
 /// `Json` con nuestros mensajes de error en lugar de los de Axum.
@@ -41,7 +44,9 @@ pub async fn save_formula(
         return Err(AppError::CrossSite);
     }
     let name: BottleName = input.name.parse()?;
-    let saved = state.store.save_formula(name, input.formula.try_into()?).await?;
+    let formula = Formula::try_from(input.formula)?;
+    formula.ensure_available(&state.store.sold_out().await?)?;
+    let saved = state.store.save_formula(name, formula).await?;
     Ok((StatusCode::CREATED, Json(saved.into())))
 }
 
@@ -67,6 +72,18 @@ pub struct Receipt {
     status: &'static str,
 }
 
+impl From<Order> for Receipt {
+    fn from(order: Order) -> Self {
+        Self {
+            number: order.number,
+            perfume: order.formula_name,
+            plan: order.plan.label(),
+            total_cents: order.total_cents,
+            status: order.status.label(),
+        }
+    }
+}
+
 pub async fn place_order(
     State(state): State<AppState>,
     headers: HeaderMap,
@@ -80,16 +97,44 @@ pub async fn place_order(
     }
     let delivery = Delivery::parse(&input.delivery)?;
     let formula = state.store.formula(&input.formula_code).await?;
+    formula.formula.ensure_available(&state.store.sold_out().await?)?;
     let order = state.store.place_order(&formula, input.plan, &delivery, &input.idempotency_key).await?;
     tracing::info!(number = order.number, "pedido recibido");
-    Ok((
-        StatusCode::CREATED,
-        Json(Receipt {
-            number: order.number,
-            perfume: order.formula_name,
-            plan: order.plan.label(),
-            total_cents: order.total_cents,
-            status: order.status.label(),
-        }),
-    ))
+    Ok((StatusCode::CREATED, Json(order.into())))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Search {
+    number: String,
+    email: String,
+}
+
+/// Lo que ve quien consulta su pedido. Ni la dirección ni la nota del taller.
+#[derive(Serialize)]
+pub struct Tracking {
+    #[serde(flatten)]
+    receipt: Receipt,
+    placed: String,
+    explanation: &'static str,
+    bottle: Perfume,
+}
+
+pub async fn find_order(State(state): State<AppState>, Body(input): Body<Search>) -> Result<Json<Tracking>, AppError> {
+    let (number, email) = (input.number.trim().to_uppercase(), input.email.trim().to_lowercase());
+    // La misma respuesta si falla el número o el correo: no revela qué pedidos existen.
+    let order = match state.store.order(&number).await {
+        Ok(order) if order.delivery.email == email => order,
+        Ok(_) | Err(StoreError::NotFound) => {
+            return Err(AppError::Invalid("No encontramos un pedido con ese número y ese correo.".into()));
+        }
+        Err(error) => return Err(error.into()),
+    };
+    let bottle = state.store.formula(&order.formula_code).await?.into();
+    Ok(Json(Tracking {
+        placed: format_date(order.created_at),
+        explanation: order.status.explanation(),
+        bottle,
+        receipt: order.into(),
+    }))
 }

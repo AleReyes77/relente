@@ -55,6 +55,12 @@ export interface Receipt {
   status: string;
 }
 
+export interface Tracking extends Receipt {
+  placed: string;
+  explanation: string;
+  bottle: Perfume;
+}
+
 export interface FieldError {
   field: string;
   message: string;
@@ -86,4 +92,5 @@ export const api = {
   quote: (formula: FormulaInput, signal: AbortSignal) => post<Quote>("/api/quote", formula, signal),
   saveFormula: (name: string, formula: FormulaInput) => post<Perfume>("/api/formulas", { name, formula }),
   placeOrder: (order: OrderInput) => post<Receipt>("/api/orders", order),
+  findOrder: (number: string, email: string) => post<Tracking>("/api/orders/find", { number, email }),
 };

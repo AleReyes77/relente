@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ order.number }}{% endblock %}
+{% block content %}
+<header class="admin__cabeza">
+  <h1>{{ order.number }}</h1>
+  <p>Pedido el {{ placed }}. {{ order.plan.label() }}, {{ order.total_cents|dollars }}.</p>
+  <form method="post" action="/admin/orders/{{ order.number }}/status">
+    <select name="status" aria-label="Estado del pedido">
+      {% for status in statuses %}<option value="{{ status.as_str() }}"{% if *status == order.status %} selected{% endif %}>{{ status.label() }}</option>{% endfor %}
+    </select>
+    <button type="submit">Cambiar estado</button>
+  </form>
+</header>
+
+<div class="admin__ficha">
+  <section aria-labelledby="preparacion">
+    <h2 id="preparacion">Hoja de preparación</h2>
+    <p>Frasco de {{ perfume.ml() }} ml. Grabar: <b>{{ perfume.name }}</b>. <a href="/p/{{ perfume.code }}">Ver el perfume</a></p>
+    <table>
+      <thead><tr><th scope="col">Verter</th><th scope="col">Cantidad</th></tr></thead>
+      <tbody>
+        {% for pour in pours %}<tr><th scope="row">{{ pour.name }}</th><td>{{ pour.amount }}</td></tr>
+        {% endfor %}
+        <tr><th scope="row">Alcohol</th><td>{{ alcohol }}</td></tr>
+      </tbody>
+      <tfoot><tr><th scope="row">Aceites en total</th><td>{{ oils }} ({{ perfume.strength_label }}, {{ perfume.quote.oil_percent }} %)</td></tr></tfoot>
+    </table>
+  </section>
+
+  <section aria-labelledby="entrega">
+    <h2 id="entrega">Entrega</h2>
+    <form class="admin__datos" method="post" action="/admin/orders/{{ order.number }}/details">
+      {% for field in fields %}
+      <label>{{ field.label }}
+        <input name="{{ field.name }}" value="{{ field.value }}" maxlength="{{ field.max }}" required{% if field.error.is_some() %} aria-invalid="true"{% endif %}>
+        {% if let Some(error) = field.error %}<small role="alert">{{ error }}</small>{% endif %}
+      </label>
+      {% endfor %}
+      <label>Nota del taller
+        <textarea name="note" rows="3" maxlength="500" placeholder="Solo se ve aquí">{{ note }}</textarea>
+      </label>
+      <button type="submit">Guardar cambios</button>
+    </form>
+  </section>
+</div>
+
+<details class="admin__borrar">
+  <summary>Borrar este pedido</summary>
+  <p>Se borran el pedido y los datos de {{ order.delivery.customer }}. No se puede deshacer. El perfume guardado y su enlace se conservan.</p>
+  <form method="post" action="/admin/orders/{{ order.number }}/delete"><button type="submit">Borrar para siempre</button></form>
+</details>
+{% endblock %}

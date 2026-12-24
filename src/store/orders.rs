@@ -4,7 +4,7 @@ use super::{SavedFormula, Store, StoreError, is_unique_violation, now, random_co
 use crate::domain::{Order, OrderStatus, Plan, order::Delivery};
 
 const COLUMNS: &str = "SELECT o.number, o.formula_code, f.name AS formula_name, o.plan, o.total_cents,
-    o.customer, o.email, o.address, o.city, o.country, o.status, o.created_at
+    o.customer, o.email, o.address, o.city, o.country, o.status, o.note, o.created_at
     FROM orders o JOIN formulas f ON f.code = o.formula_code";
 
 impl Store {
@@ -46,14 +46,69 @@ impl Store {
         Err(StoreError::Corrupt("no se encontró un número de pedido libre".into()))
     }
 
-    pub async fn recent_orders(&self, limit: u32) -> Result<Vec<Order>, StoreError> {
-        sqlx::query(&format!("{COLUMNS} ORDER BY o.created_at DESC, o.rowid DESC LIMIT ?"))
-            .bind(limit)
-            .fetch_all(&self.pool)
-            .await?
-            .iter()
+    /// Los pedidos más recientes, con filtro opcional por estado y por texto.
+    pub async fn orders(
+        &self,
+        status: Option<OrderStatus>,
+        search: &str,
+        limit: u32,
+    ) -> Result<Vec<Order>, StoreError> {
+        // SQLite no sabe que «Lucía» y «lucia» son lo mismo: con texto que buscar,
+        // se leen todos (-1 = sin límite) y se compara aquí.
+        let rows = sqlx::query(&format!(
+            "{COLUMNS} WHERE ?1 IS NULL OR o.status = ?1 ORDER BY o.created_at DESC, o.rowid DESC LIMIT ?2"
+        ))
+        .bind(status.map(OrderStatus::as_str))
+        .bind(if search.is_empty() { i64::from(limit) } else { -1 })
+        .fetch_all(&self.pool)
+        .await?;
+        rows.iter()
             .map(Order::try_from)
+            .filter(|order| order.as_ref().map_or(true, |order| order.matches(search)))
+            .take(limit as usize)
             .collect()
+    }
+
+    /// Cuántos pedidos hay en cada estado, en el orden de [`OrderStatus::ALL`].
+    pub async fn order_counts(&self) -> Result<[(OrderStatus, u32); 4], StoreError> {
+        let rows: Vec<(String, u32)> =
+            sqlx::query_as("SELECT status, COUNT(*) FROM orders GROUP BY status").fetch_all(&self.pool).await?;
+        Ok(OrderStatus::ALL.map(|status| {
+            let found = rows.iter().find(|(name, _)| name == status.as_str());
+            (status, found.map_or(0, |(_, count)| *count))
+        }))
+    }
+
+    pub async fn order(&self, number: &str) -> Result<Order, StoreError> {
+        let row = sqlx::query(&format!("{COLUMNS} WHERE o.number = ?"))
+            .bind(number)
+            .fetch_optional(&self.pool)
+            .await?
+            .ok_or(StoreError::NotFound)?;
+        Order::try_from(&row)
+    }
+
+    /// Corrige los datos de entrega y la nota. El precio y el perfume no se tocan.
+    pub async fn correct_order(&self, number: &str, delivery: &Delivery, note: &str) -> Result<(), StoreError> {
+        let changed = sqlx::query(
+            "UPDATE orders SET customer = ?, email = ?, address = ?, city = ?, country = ?, note = ? WHERE number = ?",
+        )
+        .bind(&delivery.customer)
+        .bind(&delivery.email)
+        .bind(&delivery.address)
+        .bind(&delivery.city)
+        .bind(&delivery.country)
+        .bind(note)
+        .bind(number)
+        .execute(&self.pool)
+        .await?;
+        if changed.rows_affected() == 0 { Err(StoreError::NotFound) } else { Ok(()) }
+    }
+
+    /// Borra el pedido con todos los datos de la persona. No deja copia.
+    pub async fn delete_order(&self, number: &str) -> Result<(), StoreError> {
+        let deleted = sqlx::query("DELETE FROM orders WHERE number = ?").bind(number).execute(&self.pool).await?;
+        if deleted.rows_affected() == 0 { Err(StoreError::NotFound) } else { Ok(()) }
     }
 
     pub async fn set_order_status(&self, number: &str, status: OrderStatus) -> Result<(), StoreError> {
@@ -96,6 +151,7 @@ impl TryFrom<&SqliteRow> for Order {
                 country: row.try_get("country")?,
             },
             status,
+            note: row.try_get("note")?,
             created_at: row.try_get("created_at")?,
             number,
         })
