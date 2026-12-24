@@ -39,7 +39,9 @@ impl Store {
             .foreign_keys(true)
             .journal_mode(SqliteJournalMode::Wal)
             .synchronous(SqliteSynchronous::Normal)
-            .busy_timeout(Duration::from_secs(5));
+            .busy_timeout(Duration::from_secs(5))
+            // Lo borrado se sobrescribe con ceros: no quedan datos de clientes en el archivo.
+            .pragma("secure_delete", "ON");
         let in_memory = url.contains(":memory:");
         if !in_memory && let Some(folder) = options.get_filename().parent() {
             std::fs::create_dir_all(folder).context("no se pudo crear la carpeta de datos")?;
