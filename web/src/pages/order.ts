@@ -50,6 +50,7 @@ export function orderPage({ main, signal }: PageContext, stage: Scenery): void {
       need("#recibo-plan", main).textContent = receipt.plan;
       need("#recibo-total", main).textContent = dollars(receipt.total_cents);
       need("#recibo-estado", main).textContent = receipt.status;
+      need<HTMLAnchorElement>("#recibo-enlace", main).href = `/seguimiento?pedido=${receipt.number}`;
       form.hidden = true;
       const done = need("#recibo", main);
       done.hidden = false;

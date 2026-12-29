@@ -1,10 +1,48 @@
 .admin { background: var(--vaho-claro); }
-.admin main { display: grid; gap: 1.2rem; padding: 3rem var(--margen); }
+.admin__menu { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; padding: 1.2rem var(--margen); border-bottom: 1px solid rgb(12 42 39 / 0.25); }
+.admin__menu a:last-child { margin-left: auto; }
+.admin main { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 1.4rem; padding: 2.4rem var(--margen) 4rem; }
 .admin h1 { font-size: var(--titulo); }
-.admin__tabla { overflow-x: auto; }
-.admin table { width: 100%; min-width: 64rem; border-collapse: collapse; text-align: left; font-size: 1rem; }
+.admin h2 { font-size: var(--sub); margin-bottom: 0.9rem; }
+
+.admin input, .admin select, .admin textarea, .admin button { min-height: 2.75rem; padding: 0.4rem 1rem; border: 1px solid rgb(12 42 39 / 0.5); border-radius: 1.4rem; background: none; font: inherit; color: inherit; }
+.admin button, .admin select { cursor: pointer; }
+.admin button:hover { background: var(--vidrio); color: var(--vaho-claro); }
+.admin [aria-invalid="true"] { border-color: #a32a12; }
+.admin small[role="alert"] { color: #8c220d; font-size: 0.95rem; }
+
+.admin__buscar { display: flex; flex-wrap: wrap; align-items: end; gap: 0.8rem; }
+.admin__buscar label, .admin__datos label { display: grid; gap: 0.3rem; }
+.admin__buscar input { width: min(21rem, 80vw); }
+.admin__buscar a { padding: 0.6rem 0.4rem; }
+
+.admin__tabla { width: 100%; overflow-x: auto; }
+.admin table { width: 100%; border-collapse: collapse; text-align: left; font-size: 1rem; }
+.admin__tabla table { min-width: 64rem; }
 .admin th, .admin td { padding: 0.9rem 1rem 0.9rem 0; border-bottom: 1px solid rgb(12 42 39 / 0.25); vertical-align: top; }
 .admin th { font-weight: 560; white-space: nowrap; }
-.admin form { display: flex; gap: 0.4rem; }
-.admin select, .admin form button { min-height: 2.6rem; padding: 0.2rem 0.9rem; border: 1px solid rgb(12 42 39 / 0.5); border-radius: 99px; background: none; cursor: pointer; }
-.admin form button:hover { background: var(--vidrio); color: var(--vaho-claro); }
+.admin td form, .admin__cabeza form { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.admin__tabla td form { flex-wrap: nowrap; }
+
+.admin__cabeza { display: grid; gap: 0.8rem; }
+.admin__ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2.4rem 4rem; width: 100%; max-width: 74rem; }
+.admin__ficha table { margin-top: 1rem; }
+.admin__ficha td, .admin__ficha thead th:last-child { padding-right: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.admin tfoot th, .admin tfoot td { border-bottom: 0; }
+.admin__datos { display: grid; gap: 1rem; }
+.admin__datos button { justify-self: start; }
+.admin textarea { resize: vertical; }
+
+.admin__borrar { margin-top: 1.5rem; }
+.admin__borrar summary { cursor: pointer; padding: 0.5rem 0; }
+.admin__borrar p { max-width: 60ch; margin: 0.4rem 0 1rem; }
+.admin__borrar button { border-color: #a32a12; color: #8c220d; }
+.admin__borrar button:hover { background: #a32a12; color: #fff; }
+
+.admin__materias { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 2.4rem 4rem; width: 100%; }
+.admin__materias li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid rgb(12 42 39 / 0.25); }
+.admin__materias b { margin-left: 0.4rem; font-weight: 560; color: #8c220d; }
+
+@media print {
+  .admin__menu, .admin form, .admin__borrar, .admin section[aria-labelledby="entrega"] { display: none; }
+}

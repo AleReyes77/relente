@@ -1,0 +1,24 @@
+{% extends "admin/base.html" %}
+{% block title %}Materias{% endblock %}
+{% block content %}
+<h1>Materias</h1>
+<p>Una materia agotada no se puede elegir en el laboratorio ni pedir. Los pedidos que ya se hicieron no cambian.</p>
+<div class="admin__materias">
+  {% for group in stages %}
+  <section aria-labelledby="momento-{{ loop.index }}">
+    <h2 id="momento-{{ loop.index }}">{{ group.stage.label() }}</h2>
+    <ul>
+      {% for choice in group.choices %}
+      <li>
+        <span>{{ choice.material.name }}{% if choice.sold_out %} <b>Agotada</b>{% endif %}</span>
+        <form method="post" action="/admin/materials/{{ choice.material.slug }}">
+          <input type="hidden" name="sold_out" value="{{ !choice.sold_out }}">
+          <button type="submit" aria-label="{% if choice.sold_out %}Volver a ofrecer{% else %}Marcar agotada{% endif %}: {{ choice.material.name }}">{% if choice.sold_out %}Volver a ofrecer{% else %}Marcar agotada{% endif %}</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

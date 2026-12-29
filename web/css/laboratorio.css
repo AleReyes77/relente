@@ -20,6 +20,9 @@
 .materia:hover span { border-color: var(--vaho-claro); }
 .materia input:checked + span { background-size: 100% 100%; border-color: rgb(255 255 255 / 0.65); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4); text-shadow: 0 1px 3px rgb(5 22 22 / 0.65); }
 .materia input:checked + span .icono { filter: drop-shadow(0 1px 2px rgb(5 22 22 / 0.6)); }
+.materia input:disabled { cursor: not-allowed; }
+.materia input:disabled + span { border-style: dashed; color: #a9bdb8; background: none; }
+.materia small { font-size: 0.86rem; }
 .materia input:focus-visible + span, .segmentos input:focus-visible + span, .plan input:focus-visible + span { outline: 2px solid #fff; outline-offset: 3px; }
 
 .barra { display: flex; height: 0.85rem; overflow: clip; border-radius: 99px; background: rgb(225 233 230 / 0.16); box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.4); }
@@ -67,6 +70,12 @@ input[type="range"]::-moz-range-thumb { width: 1.3rem; height: 1.3rem; border: 2
 .recibo__numero { font-size: clamp(2.6rem, 6vw, 4.4rem); font-stretch: 80%; line-height: 1; }
 .recibo dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid rgb(225 233 230 / 0.28); }
 .recibo:focus { outline: none; }
+.consulta { display: grid; gap: 1.1rem; }
+.consulta .campo + .campo { margin-top: 0; }
+.recibo h2 { font-size: var(--sub); margin-bottom: 0.4rem; }
+.recibo h2 + p { margin-bottom: 1rem; }
+.recibo .boton { margin-top: 1.4rem; }
+.consulta[hidden] { display: none; }
 
 /* El desenfoque lo dibuja la escena; sin ella, un fondo sólido asegura la lectura. */
 .sin-escena .panel, .sin-escena .ficha__datos { background-color: rgb(12 42 39 / 0.85); }

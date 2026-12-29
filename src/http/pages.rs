@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use askama::Template;
 use axum::{
     extract::{Path, State},
@@ -62,12 +64,14 @@ struct LabPage {
 
 pub async fn lab(State(state): State<AppState>) -> Page {
     #[derive(Serialize)]
-    struct Data {
+    struct Data<'a> {
         materials: &'static [Material],
+        sold_out: &'a HashSet<String>,
         house: Vec<Perfume>,
     }
     let house = state.store.house_formulas().await?.into_iter().map(Perfume::from).collect();
-    let data = embed_json(&Data { materials: &CATALOG, house })?;
+    let sold_out = state.store.sold_out().await?;
+    let data = embed_json(&Data { materials: &CATALOG, sold_out: &sold_out, house })?;
     let shell = Shell::new(
         &state,
         "laboratorio",
@@ -75,7 +79,7 @@ pub async fn lab(State(state): State<AppState>) -> Page {
         "Crea tu perfume en Relente",
         "Mezcla hasta tres de nuestras doce materias, elige la intensidad y graba tu nombre en el frasco.",
     );
-    render(&LabPage { shell, data, stages: materials_by_stage(), strengths: Strength::ALL, sizes: Size::ALL })
+    render(&LabPage { shell, data, stages: materials_by_stage(&sold_out), strengths: Strength::ALL, sizes: Size::ALL })
 }
 
 #[derive(Template)]
@@ -106,10 +110,15 @@ struct OrderPage {
     shell: Shell,
     data: String,
     perfume: Perfume,
+    /// Por qué no se puede pedir ahora mismo, si lleva algo agotado.
+    unavailable: Option<String>,
 }
 
 pub async fn order(State(state): State<AppState>, Path(code): Path<String>) -> Page {
-    let perfume = Perfume::from(state.store.formula(&code).await?);
+    let saved = state.store.formula(&code).await?;
+    let sold_out = state.store.sold_out().await?;
+    let unavailable = saved.formula.ensure_available(&sold_out).err().map(|error| error.to_string());
+    let perfume = Perfume::from(saved);
     let mut shell = Shell::new(
         &state,
         "pedido",
@@ -118,7 +127,24 @@ pub async fn order(State(state): State<AppState>, Path(code): Path<String>) -> P
         "Elige una compra única o la recarga cada dos meses.",
     );
     shell.indexed = false;
-    render(&OrderPage { shell, data: embed_json(&perfume)?, perfume })
+    render(&OrderPage { shell, data: embed_json(&perfume)?, perfume, unavailable })
+}
+
+#[derive(Template)]
+#[template(path = "tracking.html")]
+struct TrackingPage {
+    shell: Shell,
+}
+
+pub async fn tracking(State(state): State<AppState>) -> Page {
+    let shell = Shell::new(
+        &state,
+        "seguimiento",
+        "/seguimiento",
+        "Consulta tu pedido en Relente",
+        "Escribe tu número de pedido y tu correo para saber en qué va tu perfume.",
+    );
+    render(&TrackingPage { shell })
 }
 
 /// Imagen que aparece al compartir el enlace de un perfume.

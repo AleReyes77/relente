@@ -92,10 +92,29 @@ fn as_admin(method: &str, path: &str) -> axum::http::request::Builder {
     Request::builder().method(method).uri(path).header(header::AUTHORIZATION, format!("Basic {credentials}"))
 }
 
+async fn panel(app: &Router, path: &str) -> Response<Body> {
+    send(app, as_admin("GET", path).body(Body::empty()).expect("solicitud")).await
+}
+
+/// Envía un formulario del panel, desde este sitio o desde otro.
+async fn submit(app: &Router, path: &str, site: &str, fields: &'static str) -> Response<Body> {
+    let request = as_admin("POST", path)
+        .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+        .header("sec-fetch-site", site)
+        .body(Body::from(fields))
+        .expect("solicitud");
+    send(app, request).await
+}
+
+/// Hace un pedido de la mezcla «Finca» y devuelve su número.
+async fn place(app: &Router, key: &str) -> String {
+    body(post(app, "/api/orders", &order("finca", key)).await).await["number"].as_str().expect("número").to_owned()
+}
+
 #[tokio::test]
 async fn every_public_page_opens_with_security_headers() {
     let app = app().await;
-    for path in ["/", "/laboratorio", "/p/patio-mojado", "/pedido/patio-mojado"] {
+    for path in ["/", "/laboratorio", "/p/patio-mojado", "/pedido/patio-mojado", "/seguimiento"] {
         let response = get(&app, path).await;
         assert_eq!(response.status(), StatusCode::OK, "{path}");
         let policy = response.headers()[header::CONTENT_SECURITY_POLICY].to_str().expect("texto").to_owned();
@@ -173,8 +192,8 @@ async fn retrying_an_order_does_not_duplicate_it() {
     let first = body(post(&app, "/api/orders", &request).await).await;
     let second = body(post(&app, "/api/orders", &request).await).await;
     assert_eq!(first["number"], second["number"]);
-    let panel = text(send(&app, as_admin("GET", "/admin").body(Body::empty()).expect("solicitud")).await).await;
-    assert_eq!(panel.matches("<th scope=\"row\">RL-").count(), 1);
+    let panel = text(panel(&app, "/admin").await).await;
+    assert_eq!(panel.matches("href=\"/admin/orders/RL-").count(), 1);
 }
 
 #[tokio::test]
@@ -212,23 +231,98 @@ async fn the_panel_needs_the_password_and_updates_orders() {
     assert_eq!(denied.status(), StatusCode::UNAUTHORIZED);
     assert!(denied.headers().contains_key(header::WWW_AUTHENTICATE));
 
-    let number = body(post(&app, "/api/orders", &order("finca", "clave-de-reintento-4")).await).await["number"]
-        .as_str()
-        .expect("número")
-        .to_owned();
-    let path = format!("/admin/orders/{number}/status");
-    let form = |site: &str| {
-        as_admin("POST", &path)
-            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
-            .header("sec-fetch-site", site)
-            .body(Body::from("status=enviado"))
-            .expect("solicitud")
+    let path = format!("/admin/orders/{}/status", place(&app, "clave-de-reintento-4").await);
+    assert_eq!(submit(&app, &path, "cross-site", "status=enviado").await.status(), StatusCode::FORBIDDEN);
+    assert_eq!(submit(&app, &path, "same-origin", "status=enviado").await.status(), StatusCode::SEE_OTHER);
+    let list = panel(&app, "/admin").await;
+    assert_eq!(list.headers()[header::CACHE_CONTROL], "no-store");
+    assert!(text(list).await.contains(r#"<option value="enviado" selected>"#));
+}
+
+#[tokio::test]
+async fn the_panel_searches_and_filters() {
+    let app = app().await;
+    let number = place(&app, "clave-de-reintento-5").await;
+    for (query, found) in
+        [("q=ana+leon", true), ("q=granada", false), ("estado=pendiente", true), ("estado=enviado", false)]
+    {
+        let page = text(panel(&app, &format!("/admin?{query}")).await).await;
+        assert_eq!(page.contains(&format!("/admin/orders/{number}\"")), found, "{query}");
+    }
+}
+
+#[tokio::test]
+async fn the_sheet_has_the_recipe_and_corrects_the_delivery() {
+    let app = app().await;
+    let path = format!("/admin/orders/{}", place(&app, "clave-de-reintento-6").await);
+    // Finca: 1 de lluvia, 3 de café y 2 de cacao; 50 ml al 15 %.
+    let sheet = text(panel(&app, &path).await).await;
+    for amount in ["1,25 ml", "3,75 ml", "2,50 ml", "42,50 ml", "7,50 ml"] {
+        assert!(sheet.contains(amount), "falta {amount}");
+    }
+
+    let details = format!("{path}/details");
+    let bad = "customer=Ana+Prueba&email=ana&address=Calle+2&city=Masaya&country=Nicaragua&note=";
+    let rejected = submit(&app, &details, "same-origin", bad).await;
+    assert_eq!(rejected.status(), StatusCode::UNPROCESSABLE_ENTITY);
+    let page = text(rejected).await;
+    assert!(page.contains("Escribe un correo completo") && page.contains("Calle 2"), "conserva lo escrito");
+
+    let good =
+        "customer=Ana+Prueba&email=ana@ejemplo.com&address=Calle+2&city=Masaya&country=Nicaragua&note=Es+un+regalo";
+    assert_eq!(submit(&app, &details, "same-origin", good).await.status(), StatusCode::SEE_OTHER);
+    let sheet = text(panel(&app, &path).await).await;
+    assert!(sheet.contains("Masaya") && sheet.contains("Es un regalo"));
+}
+
+#[tokio::test]
+async fn a_deleted_order_is_gone() {
+    let app = app().await;
+    let path = format!("/admin/orders/{}", place(&app, "clave-de-reintento-7").await);
+    assert_eq!(submit(&app, &format!("{path}/delete"), "same-origin", "").await.status(), StatusCode::SEE_OTHER);
+    assert_eq!(panel(&app, &path).await.status(), StatusCode::NOT_FOUND);
+    assert!(!text(panel(&app, "/admin").await).await.contains("ana@ejemplo.com"));
+}
+
+#[tokio::test]
+async fn a_sold_out_material_cannot_be_chosen_or_ordered() {
+    let app = app().await;
+    let path = "/admin/materials/higo";
+    assert_eq!(
+        submit(&app, "/admin/materials/oro", "same-origin", "sold_out=true").await.status(),
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(submit(&app, path, "same-origin", "sold_out=true").await.status(), StatusCode::SEE_OTHER);
+    let lab = text(get(&app, "/laboratorio").await).await;
+    assert!(lab.contains(r#"value="higo" disabled"#) && !lab.contains(r#"value="rosa" disabled"#));
+    let new = json!({ "name": "Sin higo", "formula": formula() });
+    assert_eq!(post(&app, "/api/formulas", &new).await.status(), StatusCode::UNPROCESSABLE_ENTITY);
+    let refused = post(&app, "/api/orders", &order("patio-mojado", "clave-de-reintento-8")).await;
+    assert_eq!(body(refused).await["error"]["message"], "«Higo» se agotó por ahora. Elige otra materia.");
+
+    submit(&app, path, "same-origin", "sold_out=false").await;
+    assert_eq!(post(&app, "/api/formulas", &new).await.status(), StatusCode::CREATED);
+}
+
+#[tokio::test]
+async fn customers_find_their_order_with_number_and_email() {
+    let app = app().await;
+    let number = place(&app, "clave-de-reintento-9").await;
+    let find = async |number: &str, email: &str| {
+        post(&app, "/api/orders/find", &json!({ "number": number, "email": email })).await
     };
-    assert_eq!(send(&app, form("cross-site")).await.status(), StatusCode::FORBIDDEN);
-    assert_eq!(send(&app, form("same-origin")).await.status(), StatusCode::SEE_OTHER);
-    let panel = send(&app, as_admin("GET", "/admin").body(Body::empty()).expect("solicitud")).await;
-    assert_eq!(panel.headers()[header::CACHE_CONTROL], "no-store");
-    assert!(text(panel).await.contains(r#"<option value="enviado" selected>"#));
+    let found = body(find(&format!(" {} ", number.to_lowercase()), "ANA@ejemplo.com").await).await;
+    assert_eq!((&found["number"], &found["status"]), (&json!(number), &json!("Pendiente de pago")));
+    assert_eq!(found["bottle"]["code"], "finca");
+    assert!(!found.to_string().contains("Calle 1"), "la dirección no debe salir");
+
+    let wrong_email = find(&number, "otra@ejemplo.com").await;
+    let wrong_number = find("RL-AAAAAA", "ana@ejemplo.com").await;
+    assert_eq!(
+        (wrong_email.status(), wrong_number.status()),
+        (StatusCode::UNPROCESSABLE_ENTITY, StatusCode::UNPROCESSABLE_ENTITY)
+    );
+    assert_eq!(body(wrong_email).await, body(wrong_number).await);
 }
 
 #[tokio::test]
